@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайный Санта · Гимназия Шамалган</title>
+<meta name="claude:search" content="Сайт для игры «Тайный Санта»: любой может создать игру, задать бюджет, дату, время и место обмена, а участники сами записываются со своими пожеланиями. Создатель завершает набор, когда захочет, и каждый участник видит своего подопечного в анимированной подарочной коробке. Жёлто-белый праздничный дизайн с рисованным подарком и снегом. Также известно как Secret Santa или анонимный обмен подарками.">
+<!--SS_API-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" href="img/hero.webp" type="image/webp">
+<link rel="preload" as="image" href="img/closed.webp" type="image/webp">
+<style>
+:root{color-scheme:light;--bg:#fffdf5;--paper:#fff;--ink:#1d1808;--mute:#6f6648;--y:#ffd23f;--y2:#ffc21a;--soft:#fff5cc;--line:#f0e6c3;--red:#e2391f;--red2:#c92c14;--box:#fff;--boxS:#f1e5bb;--boxT:#fffbea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+#app{flex:1 0 auto}
+h1{overflow-wrap:anywhere}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5.2vw,52px)}h2{font-size:clamp(24px,3.2vw,36px)}h3{font-size:19px;line-height:1.25}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{font-size:16px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:11px 14px;min-height:48px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--y2);box-shadow:0 0 0 4px #ffd23f55}
+button,.btn{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:11px 20px;font-weight:800;transition:transform .15s,background .2s,box-shadow .2s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:16px}
+button:active,.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);color:#fff;box-shadow:0 8px 18px -10px var(--red)}
+.pri:hover{background:var(--red2)}
+.dark{background:var(--ink);color:#fff}
+.sec{background:var(--soft);color:var(--ink)}
+.sec:hover{background:#ffeeb0}
+.ghost{background:transparent;border:2px solid var(--line)}
+.ghost:hover{border-color:var(--y2)}
+.warn{color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+.note{color:var(--mute);font-size:14px}
+
+.demo{background:var(--ink);color:#fff;font-size:14px;padding:8px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.demo select{width:auto;min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px;background:#2c2614;color:#fff;border-color:#4a4022}
+.top{position:sticky;top:0;z-index:20;background:#fffdf5e8;backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:68px;flex-wrap:wrap;padding-block:6px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px Unbounded,sans-serif;text-decoration:none;margin-right:auto}
+.logo i{width:38px;height:38px;border-radius:12px;background:var(--y);display:grid;place-items:center}
+.logo svg{width:26px;height:26px}
+.lt{display:grid;line-height:1.1}.lt small{font:800 11px Manrope,sans-serif;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.kick{display:inline-flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:6px 14px 6px 8px;font-weight:800;font-size:14px;margin-bottom:14px;box-shadow:0 10px 24px -16px #6b4b00}.kick i{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.nav a{text-decoration:none;font-weight:700;padding:10px 14px;border-radius:12px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{background:var(--soft)}
+.nav .pri{padding:10px 16px}
+.nav .pri:hover{background:var(--red2)}
+
+.hero{background:var(--y) radial-gradient(#fff6 1.6px,transparent 1.8px) 0 0/26px 26px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center;position:relative;z-index:1}
+.lead{font-size:18px;max-width:34em;margin:18px 0 24px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.jc{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px;flex:1 1 300px;max-width:420px;box-shadow:0 14px 30px -18px #6b4b00}
+.jc input{border:0;min-height:46px;font-weight:800;box-shadow:none!important}
+.big-btn{font-size:17px;padding:14px 24px;min-height:58px}
+.art{position:relative}.art .pic{width:100%;height:auto;max-height:470px;object-fit:contain;display:block;position:relative;
+ -webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
+.art .glow{position:absolute;inset:8% 12%;background:radial-gradient(#fff9,#fff0 70%);filter:blur(10px)}
+.pic{display:block;width:100%;height:auto;user-select:none}
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-.6deg)}}
+.drift{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(22px,4vw,46px);z-index:1;display:block}
+.eart{width:170px;margin:0 auto 10px}.eart .pic{border-radius:28px;box-shadow:0 16px 30px -18px #6b4b00}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.flake{position:absolute;top:-24px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff8;animation:fall linear infinite;pointer-events:none;will-change:transform}
+.flake.st{background:none;box-shadow:none;color:#fff;line-height:1;text-shadow:0 1px 3px #c9a20066;border-radius:0}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(var(--sw),27vh,0) rotate(90deg)}50%{transform:translate3d(0,55vh,0) rotate(180deg)}75%{transform:translate3d(calc(var(--sw)*-1),82vh,0) rotate(270deg)}100%{transform:translate3d(0,110vh,0) rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+.sh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.sh p{margin:6px 0 0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.gc{background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.gc:hover{transform:translateY(-3px);box-shadow:0 18px 30px -20px #6b4b00;border-color:var(--y)}
+.gc h3{overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:13px;font-weight:800;background:var(--soft);border-radius:8px;padding:3px 8px;color:var(--mute)}
+.meta{display:grid;gap:4px;color:var(--mute);font-size:15px}
+.meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.pill{border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;background:var(--soft);white-space:nowrap}
+.pill.open{background:#e3f6df;color:#1d5a17}
+.pill.full{background:#ffe2d6;color:#8a2a0f}
+.pill.drawn{background:var(--ink);color:var(--y)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .6s}
+.empty{text-align:center;padding:40px 16px;color:var(--mute);background:var(--paper);border:2px dashed var(--line);border-radius:24px}
+.empty h3{color:var(--ink);margin-bottom:8px}
+.empty .btn,.empty button{margin-top:14px}
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{background:var(--paper);border-radius:22px;padding:22px;border:2px solid var(--line)}
+.step .n{width:46px;height:46px;border-radius:50%;background:var(--y);display:grid;place-items:center;font:700 18px Unbounded,sans-serif;margin-bottom:14px}
+.step p{margin:8px 0 0;color:var(--mute)}
+footer{background:var(--ink);color:#fff6d8}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+
+.formcard{background:var(--paper);border:2px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,36px);max-width:820px;margin:0 auto}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.f2 label,.fl{font-weight:800;display:grid;gap:6px;font-size:15px;align-content:start}
+.full{grid-column:1/-1}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.dt{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--mute);font-size:14px}.dt input:first-child{flex:1;min-width:0}.dt input[data-mask=days]{width:64px;flex:none;text-align:center}
+.hint{font-size:13px;font-weight:700;color:var(--mute);min-height:18px}.hint.bad{color:var(--red)}
+.presets button{min-height:36px;padding:6px 12px;border-radius:999px;font-size:14px;background:var(--soft)}
+.presets button.on{background:var(--ink);color:#fff}
+.tg{display:flex!important;gap:10px;align-items:center;font-weight:700;cursor:pointer;min-height:44px}
+.tg input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.frow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+
+.ghero .wrap{grid-template-columns:minmax(0,1fr) auto}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;margin-bottom:16px;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+.count{background:var(--ink);color:#fff;border-radius:28px;padding:22px 28px;text-align:center;min-width:180px}
+.count b{display:block;font:700 clamp(40px,6vw,64px)/1 Unbounded,sans-serif;color:var(--y)}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:26px;padding:clamp(18px,3vw,28px)}
+.card+.card{margin-top:20px}
+.card h3{margin-bottom:6px}
+.me{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center}
+.me p{margin:8px 0 14px;color:var(--mute)}
+.me .acts{gap:8px}
+.mini .pic{border-radius:24px;box-shadow:0 16px 30px -18px #6b4b00}
+.wish{background:var(--soft);border-radius:16px;padding:14px 16px;margin:12px 0}
+.wish b{display:block;font-size:14px;color:var(--mute);margin-bottom:2px}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px;list-style:none;padding:0}
+.mb{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:8px 10px;animation:pop .4s}
+.mb:not(.new){animation:none}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.mb.you{border-color:var(--y);background:#fffbe6}
+.av{width:42px;height:42px;flex:none;border-radius:50%;background:var(--y);display:grid;place-items:center;font-weight:800;font-size:15px}
+.mb:nth-child(3n+2) .av{background:#ffe0d6}.mb:nth-child(3n) .av{background:#fff0b3}
+.mb div{flex:1}
+.mb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.mb small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb .x{min-height:36px;width:36px;padding:0;border-radius:50%;background:transparent;color:var(--mute);font-size:20px}
+.mb .x:hover{background:#ffe2d6;color:var(--red)}
+.ctl{position:sticky;top:88px}
+.ctl h3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl .stack{display:grid;gap:10px;margin-top:14px}
+.ctl .stack button{width:100%}
+.codebig{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:16px;padding:10px 10px 10px 16px;margin-top:12px}
+.codebig b{font:700 22px Unbounded,sans-serif;letter-spacing:.08em}
+.codebig button{min-height:40px;padding:6px 12px;font-size:14px;background:#fff}
+.invite{display:grid;gap:8px;margin-top:14px}
+.invite input{font-size:14px;min-height:42px;color:var(--mute);background:var(--soft);border-color:transparent}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.kv b{display:block;font:700 24px Unbounded,sans-serif}
+.kv span{font-size:13px;color:var(--mute)}
+.pairs{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:15px}
+.pr .rc{font-weight:800}
+.blur .rc{filter:blur(6px);user-select:none}
+.pr label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;min-height:36px}
+.pr input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.pr small{color:#1d5a17;font-size:13px;font-weight:700;grid-column:1/-1}
+.reveal{text-align:center;background:var(--y) radial-gradient(#fff6 1.6px,transparent 1.8px) 0 0/26px 26px;border:0}
+.reveal .gb{width:min(260px,72%);margin:0 auto;cursor:pointer;position:relative;aspect-ratio:1;transition:width .8s .3s}
+.reveal .gb .pic{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:radial-gradient(closest-side,#000 72%,#0000);mask:radial-gradient(closest-side,#000 72%,#0000);transition:opacity .7s,transform .9s cubic-bezier(.3,1.5,.5,1)}
+.reveal .gb .o{opacity:0;transform:scale(.8)}
+.reveal.open .gb .c{opacity:0;transform:scale(1.15) rotate(6deg);animation:none}
+.reveal.open .gb .o{opacity:1;transform:none}
+.reveal.open .gb{width:190px}
+.res{opacity:0;transform:translateY(24px);transition:all .7s .4s cubic-bezier(.2,.8,.2,1)}
+.reveal.open .res{opacity:1;transform:none}
+.to{font:700 clamp(30px,6vw,46px)/1.1 Unbounded,sans-serif;margin:8px 0 4px;color:var(--red);overflow-wrap:anywhere}
+.reveal .wish{background:#fff;text-align:left;max-width:520px;margin:16px auto}
+
+.ov{position:fixed;inset:0;z-index:50;background:#1d1808a8;display:grid;place-items:center;padding:16px;animation:fade .25s;overflow:auto}
+@keyframes fade{from{opacity:0}}
+.dlg{background:var(--paper);border-radius:26px;padding:clamp(18px,4vw,30px);width:min(640px,100%);animation:up .3s cubic-bezier(.2,.8,.2,1);max-height:calc(100vh - 32px);overflow:auto}
+.dlg.sm{width:min(440px,100%)}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+.dlg h3{font-size:22px;margin-bottom:14px}
+.dlg p{margin:0 0 16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;z-index:80;animation:fade .2s;max-width:calc(100% - 32px);text-align:center}
+.shuf{font:700 clamp(26px,6vw,44px) Unbounded,sans-serif;color:#fff;text-align:center}
+.shuf small{display:block;font:700 16px Manrope,sans-serif;opacity:.8;margin-top:12px}
+.exr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.seg{display:flex;background:#fff;border-radius:16px;padding:5px;gap:4px;box-shadow:0 14px 30px -18px #6b4b00}
+.seg button{min-height:46px;background:transparent;padding:8px 16px}
+.seg button.on{background:var(--ink);color:#fff}
+.adm-top{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0}
+.adm-top div{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.adm-top b{display:block;font:700 clamp(24px,3vw,34px)/1.1 Unbounded,sans-serif}
+.adm-top span{color:var(--mute);font-size:14px}
+.ag{background:var(--paper);border:2px solid var(--line);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.ag summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:16px 20px;list-style:none}
+.ag summary::-webkit-details-marker{display:none}
+.ag summary b{font-size:17px}
+.ag summary small{color:var(--mute);grid-column:1/2}
+.ag[open] summary{border-bottom:2px solid var(--line);background:#fffbe6}
+.ag .in{padding:16px 20px}
+.mt{width:100%;border-collapse:collapse;font-size:15px}
+.mt th{text-align:left;color:var(--mute);font-size:13px;font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.mt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.mt .ok{color:#1d5a17;font-weight:800}
+.mt .no{color:var(--mute)}
+.ag .frow{justify-content:flex-start;margin-top:14px}
+.admtool{display:flex;gap:10px;flex-wrap:wrap}
+.admtool input{flex:1 1 240px}
+.rules2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.rules2 .card+.card{margin-top:0}
+.facts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.facts li{background:var(--soft);border-radius:14px;padding:10px 14px}
+.facts b{display:block}
+.nf p{max-width:520px;margin:0 auto}
+.loading{padding:80px 16px;text-align:center;color:var(--mute)}
+.skel{max-width:1180px;margin:0 auto;padding:40px max(5vw,16px);display:grid;gap:16px}.sk{height:120px;border-radius:24px;background:linear-gradient(90deg,var(--soft),#fffaf0,var(--soft)) 0 0/200% 100%;animation:shim 1.1s linear infinite}.sk.h{height:220px;background-color:var(--y)}@keyframes shim{to{background-position:-200% 0}}
+
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}.ctl{position:static;order:-1}}
+@media(max-width:860px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .hero .art{max-width:300px;width:100%;margin:0 auto;order:-1}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .count{justify-self:start}
+}
+@media(max-width:860px){.adm-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .steps,.f2{grid-template-columns:minmax(0,1fr)}
+ .me{grid-template-columns:minmax(0,1fr)}
+ .me .mini{display:none}
+ .exr{grid-template-columns:minmax(0,1fr)}
+ .nav a:not(.pri){padding:8px 10px}
+ .nav a[href="#games"],.nav a[href="#how"]{display:none}
+ .logo{font-size:16px}
+ .demo span{font-size:13px}
+}
+@media(max-width:700px){.mt thead{display:none}.mt tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.mt td{border:0;padding:2px 0;display:flow-root;padding-left:7.5em}.mt td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mute);font-size:13px}}
+
+.tabbar{display:none}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .nav{display:none}
+ .top .wrap{min-height:56px}
+ .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffdf5f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;text-decoration:none;color:var(--mute);min-height:56px;border-radius:14px}
+ .tabbar a svg{width:24px;height:24px}
+ .tabbar a.on{color:var(--ink)}
+ .tabbar a.on:not(.plus){background:var(--soft)}
+ .tabbar .plus i{width:44px;height:44px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;margin-top:-18px;box-shadow:0 8px 18px -8px var(--red)}
+ .tabbar .plus{color:var(--ink)}
+ .toast{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ .ov{place-items:end center;padding:0}
+ .dlg{width:100%!important;border-radius:26px 26px 0 0;max-height:92vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:sheet .3s cubic-bezier(.2,.8,.2,1)}
+ .dlg .frow button{flex:1}
+ .hero .art{max-width:210px}
+ .lead{font-size:16px}
+ .acts>.btn,.acts>.jc{flex:1 1 100%;max-width:none}
+ .ghero .wrap{gap:14px}
+ .count{display:flex;align-items:center;gap:12px;padding:12px 18px;min-width:0;border-radius:20px;text-align:left}
+ .count b{font-size:34px}
+ .lay{display:flex;flex-direction:column;gap:16px}
+ .lay>div{display:contents}
+ .lay>div>*{order:3;margin-top:0!important}
+ .lay>div>.mecard{order:1}
+ .ctl{order:2}
+ .me .acts button{flex:1 1 100%}
+ .reveal .acts button{flex:1 1 100%}
+ .rules2{grid-template-columns:minmax(0,1fr)}
+ .members{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .mb{padding:6px 8px}
+ .av{width:36px;height:36px;font-size:13px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .seg{width:100%}.seg button{flex:1}
+ .adm-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .band{padding-block:28px}
+ .chip{font-size:14px;padding:6px 12px}
+}
+@keyframes sheet{from{transform:translateY(100%)}}
+@media(max-width:380px){.members{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.flake{display:none}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden><span>Демо-режим. Смотреть как:</span><select id="demoUser" aria-label="Демо-пользователь"></select></div>
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="#"><i><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="17" width="28" height="19" rx="3" fill="#fff"/><rect x="4" y="11" width="32" height="8" rx="2" fill="#fff"/><rect x="17.5" y="11" width="5" height="25" fill="#e2391f"/><path d="M20 11c-5-8-12-4-8 0zM20 11c5-8 12-4 8 0z" fill="#e2391f"/></svg></i><span class="lt">Тайный Санта<small>Гимназия Шамалган</small></span></a>
+  <nav class="nav">
+   <a href="#games">Все игры</a>
+   <a href="#mine">Мои игры</a>
+   <a href="#how">Как играть</a>
+   <a href="#rules">Правила</a>
+   <a href="#admin" id="navAdm" hidden>Админ</a>
+   <a class="btn pri" href="#new">Создать игру</a>
+  </nav>
+ </div>
+</header>
+<div id="app"><div class="skel"><div class="sk h"></div><div class="sk"></div><div class="sk"></div></div></div>
+<footer class="band">
+ <div class="wrap"><b>Тайный Санта · Гимназия Шамалган</b><span>Дари радость — тайно.</span></div>
+</footer>
+<nav class="tabbar" id="tabbar" aria-label="Навигация">
+ <a href="#" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Главная</a>
+ <a href="#mine" data-t="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Мои игры</a>
+ <a href="#new" data-t="new" class="plus"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Создать</a>
+ <a href="#rules" data-t="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Правила</a>
+ <a href="#admin" data-t="admin" id="tabAdm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Админ</a>
+</nav>
+<div id="layer"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),layer=$('#layer');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const gcode=()=>Array.from({length:6},()=>AL[rnd(AL.length)]).join('');
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const plusDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const pDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const fDate=s=>{const d=pDate(s);return d?d.getDate()+' '+MON[d.getMonth()]:''};
+const DOW=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const dmy=s=>{const d=pDate(s);return d?pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear():''};
+const parseDM=t=>{t=String(t||'').trim();if(!t)return'';const m=/^(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2}|\d{4}))?$/.exec(t);if(!m)return null;const dd=+m[1],mm=+m[2];const today=pDate(ymd(new Date()));let y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):today.getFullYear();let d=new Date(y,mm-1,dd);if(d.getMonth()!==mm-1||d.getDate()!==dd)return null;if(!m[3]&&d<today){d=new Date(y+1,mm-1,dd);if(d.getMonth()!==mm-1)return null}return ymd(d)};
+const parseTM=t=>{t=String(t||'').trim();if(!t)return'';const m=/^(\d{1,2})(?:[:.\s]?(\d{2}))?$/.exec(t);if(!m)return null;const h=+m[1],mi=+(m[2]||0);return h<24&&mi<60?pad(h)+':'+pad(mi):null};
+const daysTo=s=>{const d=pDate(s);return d?Math.round((d-pDate(ymd(new Date())))/864e5):null};
+const dHint=v=>{if(!v)return['',''];const d=daysTo(v),D=pDate(v);if(d<0)return['Эта дата уже прошла','bad'];return[DOW[D.getDay()][0].toUpperCase()+DOW[D.getDay()].slice(1)+', '+fDate(v)+' · '+(d===0?'сегодня':d===1?'завтра':'через '+d+' '+pl(d,'день','дня','дней')),'']};
+const pl=(n,a,b,c)=>{const x=Math.abs(n)%100,m=x%10;return x>10&&x<20?c:m===1?a:m>1&&m<5?b:c};
+const money=v=>{v=String(v||'').trim();if(!v)return'';if(/лимит|любой/i.test(v))return v;if(/₽|руб/i.test(v))v=v.replace(/\d[\d\s]*\d|\d/g,x=>String(Number(x.replace(/\s/g,''))*10));v=v.replace(/\s*(₽|руб\.?|р\.(?=\s|$)|тенге|тг\.?)/gi,' ₸').replace(/\d[\d\s]*\d|\d/g,d=>Number(d.replace(/\s/g,'')).toLocaleString('ru-RU').replace(/\u00a0|\u202f/g,' '));if(/\d/.test(v)&&!v.includes('₸'))v+=' ₸';if(/^\d/.test(v))v='до '+v;return v.replace(/\s+/g,' ')};
+const ppl=n=>n+' '+pl(n,'участник','участника','участников');
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const te=new TextEncoder();
+const b64=u=>{let s='';new Uint8Array(u).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+/* crypto: a participant's result is readable only by that participant */
+const RSA={name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'};
+async function genKeys(){const k=await crypto.subtle.generateKey(RSA,true,['encrypt','decrypt']);return{pub:await crypto.subtle.exportKey('jwk',k.publicKey),priv:await crypto.subtle.exportKey('jwk',k.privateKey)}}
+let spareKey=null;function warmKey(){if(spareKey)return;spareKey=genKeys();spareKey.catch(()=>{spareKey=null})}
+async function quickKeys(){const k=spareKey;spareKey=null;const r=k?await k.catch(()=>genKeys()):await genKeys();(window.requestIdleCallback||setTimeout)(warmKey);return r}
+const imp=(j,u)=>crypto.subtle.importKey('jwk',{...j,key_ops:[u]},{name:'RSA-OAEP',hash:'SHA-256'},false,[u]);
+async function box(pub,obj){const ak=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const k=await crypto.subtle.importKey('raw',ak,'AES-GCM',false,['encrypt']);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(obj)));
+ const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},await imp(pub,'encrypt'),ak);
+ return{k:b64(wk),iv:b64(iv),ct:b64(ct)}}
+async function unbox(priv,b){const ak=await crypto.subtle.decrypt({name:'RSA-OAEP'},await imp(priv,'decrypt'),unb64(b.k));
+ const k=await crypto.subtle.importKey('raw',ak,'AES-GCM',false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(b.iv)},k,unb64(b.ct))))}
+
+/* storage: shared db, or this browser in demo mode */
+let MODE='local',DB=null;
+const LK='ss2-demo',L={data:{},w:new Set(),q:false};
+const parent=p=>p.slice(0,p.lastIndexOf('/')),leaf=p=>p.slice(p.lastIndexOf('/')+1);
+function lload(){try{L.data=JSON.parse(localStorage.getItem(LK))||{}}catch(e){L.data={}}for(const k in L.data){const d=L.data[k];if(d&&typeof d.budget==='string'&&d.budget){d.budget=money(d.budget)}}}
+function lfire(){if(L.q)return;L.q=true;queueMicrotask(()=>{L.q=false;L.w.forEach(f=>f())})}
+function lsave(){try{localStorage.setItem(LK,JSON.stringify(L.data))}catch(e){}lfire()}
+const lsync=c=>Object.keys(L.data).filter(k=>parent(k)===c).map(k=>({...clone(L.data[k]),_id:leaf(k)}));
+addEventListener('storage',e=>{if(e.key===LK){lload();lfire()}});
+const docs=s=>s.docs.map(d=>({...clone(d.data()),_id:d.id}));
+/* own server (Render): REST + live events */
+let AUTH=null;
+const A={
+ h(j){const h={};if(j)h['Content-Type']='application/json';if(AUTH)h.Authorization='Bearer '+AUTH.uid+'.'+AUTH.token;let k='';try{k=localStorage.getItem('ss-admin')||''}catch(e){}if(k)h['X-Admin']=k;return h},
+ async req(m,u,b){let r;for(let i=0;i<3;i++){try{r=await fetch(u,{method:m,headers:A.h(b!==undefined),body:b===undefined?undefined:JSON.stringify(b),cache:'no-store'});break}catch(e){if(i===2)throw new Error('Нет связи с сервером');await new Promise(z=>setTimeout(z,400*(i+1)))}}
+  if(r.status===404&&m==='GET')return null;const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.error||('ошибка '+r.status));return j},
+ w:new Set(),
+ refetch(f){clearTimeout(f.t);f.t=setTimeout(f.run,60)},
+ live(){if(A.es)return;const es=A.es=new EventSource('/api/events?a='+encodeURIComponent(AUTH?AUTH.uid+'.'+AUTH.token:''));
+  let first=true;es.onopen=()=>{if(!first)A.w.forEach(f=>A.refetch(f));first=false};
+  es.onmessage=e=>{let p;try{p=JSON.parse(e.data).p}catch(x){return}A.w.forEach(f=>{if(f.doc?f.key===p:parent(p)===f.key)A.refetch(f)})}}
+};
+setInterval(()=>{if(MODE==='api'&&document.visibilityState==='visible')A.w.forEach(f=>A.refetch(f))},30000);
+document.addEventListener('visibilitychange',()=>{if(MODE==='api'&&document.visibilityState==='visible')A.w.forEach(f=>A.refetch(f))});
+function aWatch(key,doc,cb){const f={key,doc,alive:true,seq:0};f.run=async()=>{const n=++f.seq;try{const v=doc?(await A.req('GET','/api/doc?p='+encodeURIComponent(key)))?.data??null:await A.req('GET','/api/list?c='+encodeURIComponent(key));if(f.alive&&n===f.seq)cb(clone(v))}catch(e){console.warn(e);if(f.alive&&n===f.seq)cb(null)}};A.w.add(f);f.run();A.live();return()=>{f.alive=false;A.w.delete(f)}}
+const S={
+ async get(p){if(MODE==='api')return clone((await A.req('GET','/api/doc?p='+encodeURIComponent(p)))?.data??null);if(MODE==='db'){const s=await DB.doc(p).get();return s.exists?clone(s.data()):null}return clone(L.data[p]??null)},
+ async set(p,v){if(MODE==='api'){await A.req('PUT','/api/doc?p='+encodeURIComponent(p),v);return}if(MODE==='db')return DB.doc(p).set(v);L.data[p]=clone(v);lsave()},
+ async upd(p,v){if(MODE==='api'){await A.req('PATCH','/api/doc?p='+encodeURIComponent(p),v);return}if(MODE==='db')return DB.doc(p).update(v);if(L.data[p]){Object.assign(L.data[p],clone(v));lsave()}},
+ async del(p){if(MODE==='api'){await A.req('DELETE','/api/doc?p='+encodeURIComponent(p));return}if(MODE==='db')return DB.doc(p).delete();delete L.data[p];lsave()},
+ async list(c){if(MODE==='api')return (await A.req('GET','/api/list?c='+encodeURIComponent(c)))||[];if(MODE==='db')return docs(await DB.collection(c).get());return lsync(c)},
+ watch(c,cb){if(MODE==='api')return aWatch(c,false,cb);if(MODE==='db'){const u=DB.collection(c).onSnapshot(s=>cb(docs(s)),e=>{console.warn(e);cb(null)});return typeof u==='function'?u:()=>{}}const f=()=>cb(lsync(c));L.w.add(f);f();return()=>L.w.delete(f)},
+ watchDoc(p,cb){if(MODE==='api')return aWatch(p,true,cb);if(MODE==='db'){const u=DB.doc(p).onSnapshot(s=>cb(s.exists?clone(s.data()):null),()=>cb(null));return typeof u==='function'?u:()=>{}}const f=()=>cb(clone(L.data[p]??null));L.w.add(f);f();return()=>L.w.delete(f)}
+};
+
+const st={me:null,canWrite:true,ready:false,games:{},mine:{},counts:{},view:'home',gid:null,members:[],out:null,outKey:null,myTo:null,pairs:null,pairsKey:null,showPairs:false,isAdmin:false,adminKnown:false,pre:null,adm:null,admQ:'',admTab:'games',site:{}};
+let unMine=()=>{},gw=[];
+
+const PIC=(n,alt,cls='')=>`<img class="pic ${cls}" src="img/${n}.webp" alt="${alt}" decoding="async" draggable="false">`;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+let onClose=null;
+function close(){layer.innerHTML='';const f=onClose;onClose=null;f&&f()}
+function dialog(html,cls=''){onClose=null;layer.innerHTML=`<div class="ov" id="ov"><div class="dlg ${cls}" role="dialog" aria-modal="true">${html}</div></div>`;$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')close()});const f=layer.querySelector('input,textarea,select,button.pri');f&&f.focus()}
+function ask(msg,ok='Да'){return new Promise(res=>{dialog(`<h3>Точно?</h3><p>${esc(msg)}</p><div class="frow"><button class="sec" id="dNo">Отмена</button><button class="pri" id="dOk">${esc(ok)}</button></div>`,'sm');onClose=()=>res(false);$('#dNo').onclick=()=>close();$('#dOk').onclick=()=>{onClose=null;close();res(true)}})}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||'Скопировано')}catch(e){
+ dialog(`<h3>Скопируй вручную</h3><p class="note">Браузер не дал скопировать автоматически. Выдели текст и скопируй.</p><input id="cpIn" readonly value="${esc(t)}" aria-label="Текст для копирования"><div class="frow"><button class="pri" id="cpOk">Готово</button></div>`,'sm');
+ const i=$('#cpIn');i.focus();i.select();$('#cpOk').onclick=close}}
+async function safe(fn){try{return await fn()}catch(e){console.error(e);toast('Не получилось: '+(e&&e.message||'ошибка сохранения'))}}
+const canCreate=()=>st.canWrite&&(!st.site.lockCreate||st.isAdmin);
+let busy=false;
+async function once(fn){if(busy){toast('Подожди, предыдущее действие ещё выполняется');return}busy=true;try{return await safe(fn)}finally{busy=false}}
+const SITE='https://claude.ai/artifact/F2gha6vPgib8fE4kuRtkek';
+const invite=g=>(MODE==='db'?SITE:MODE==='api'?location.origin+'/':location.href.split('#')[0])+'#game-'+g.id;
+const G=()=>st.games[st.gid];
+function updGame(id,patch){if(st.games[id])Object.assign(st.games[id],clone(patch));return S.upd('games/'+id,patch)}
+const isOwner=g=>g&&st.me&&g.owner===st.me.id;
+const cnt=g=>g.id===st.gid?st.members.length:(st.counts[g.id]?.n??0);
+function gstate(g,n){n=n??cnt(g);const d=daysTo(g.date);if(g.status==='closing')return['full','Идёт жеребьёвка'];if(g.status==='drawn')return d!=null&&d<0?['drawn','Обмен прошёл']:['drawn','Пары распределены'];if(g.max&&n>=g.max)return['full','Мест нет'];return['open','Идёт набор']}
+
+function card(g){
+ const n=cnt(g),[s,t]=gstate(g),d=daysTo(g.date);
+ const role=isOwner(g)?'ты организатор':st.counts[g.id]?.ids?.includes(st.me?.id)?'ты участник':'';
+ return `<a class="gc" href="#game-${esc(g.id)}">${role||g.hidden?`<div class="tags">${role?`<span class="tag">${role}</span>`:''}${g.hidden?'<span class="tag">скрытая</span>':''}</div>`:''}<h3>${esc(g.title)}</h3>
+ <div class="meta"><span>${esc(fDate(g.date)||'Дата не назначена')}${g.time?', '+esc(g.time):''}${d!=null&&d>=0?' · '+(d?'через '+d+' '+pl(d,'день','дня','дней'):'сегодня'):''}</span><span>${esc(g.place||'Место уточняется')}</span><span>Бюджет: ${esc(money(g.budget)||'любой')}</span></div>
+ ${g.max?`<div class="bar" title="${n} из ${g.max}"><i style="width:${Math.min(100,n/g.max*100)}%"></i></div>`:''}
+ <div class="foot"><span class="pill ${s}">${t}</span><b>${g.max?n+' / '+g.max:ppl(n)}</b></div></a>`;
+}
+function vHome(){
+ const all=Object.values(st.games).sort((a,b)=>(a.status==='drawn')-(b.status==='drawn')||(a.date||'').localeCompare(b.date||''));
+ const mine=all.filter(g=>isOwner(g)||(st.counts[g.id]?.ids?st.counts[g.id].ids.includes(st.me.id):!!st.mine[g.id]));
+ const pub=all.filter(g=>!g.hidden);
+ return `<section class="hero band"><div class="wrap">
+  <div><div class="kick"><i>★</i>Гимназия Шамалган · Новый год ${new Date().getMonth()>=10?new Date().getFullYear()+1:new Date().getFullYear()}</div><h1>Тайный Санта для всей гимназии</h1>
+   <p class="lead">Создай игру за минуту, отправь ссылку в чат класса и смотри, как собираются участники. Когда решишь, что все в сборе, нажми «Завершить» — и каждый тайно получит своего подопечного.</p>
+   <div class="acts"><a class="btn pri big-btn" href="#new">Создать игру</a>
+   <form class="jc" id="jcF" autocomplete="off"><input id="jcIn" placeholder="Код или ссылка" maxlength="200" aria-label="Код игры или ссылка-приглашение"><button class="dark">Найти</button></form></div>
+  </div><div class="art"><div class="glow"></div>${PIC('hero','Горка новогодних подарков и ёлка','float')}</div></div><svg class="drift" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V28c60-14 120 10 190 6s110-26 200-22 130 26 210 22 120-28 210-24 140 26 220 22 130-24 210-18 140 10 200 4V60z" fill="var(--bg)"/></svg></section>
+ <section class="band" id="mine"><div class="wrap"><div class="sh"><div><h2>Мои игры</h2><p>Где ты участвуешь или которые ты создал.</p></div></div>
+  ${mine.length?`<div class="grid">${mine.map(card).join('')}</div>`:`<div class="empty"><div class="eart">${PIC('branch','Еловая ветка с игрушками и мандаринами')}</div><h3>Ты пока нигде не участвуешь</h3><p>Открой ссылку-приглашение от друга, выбери игру ниже или создай свою.</p><a class="btn pri" href="#new">Создать игру</a></div>`}</div></section>
+ <section class="band soft" id="games"><div class="wrap"><div class="sh"><div><h2>Все игры</h2><p>Открытые игры гимназии. Скрытые открываются только по ссылке или коду.</p></div></div>
+  ${pub.length?`<div class="grid">${pub.map(card).join('')}</div>`:`<div class="empty"><h3>${st.loadErr?'Не удалось загрузить игры. Обнови страницу.':st.ready?'Пока ни одной игры':'Загружаю…'}</h3><p>Стань первым: создай игру для своего класса.</p><a class="btn pri" href="#new">Создать игру</a></div>`}</div></section>
+ ${st.site.announce?`<div class="band" style="padding-block:18px;background:var(--ink);color:#fff"><div class="wrap" style="font-weight:700;white-space:pre-line">${esc(st.site.announce)}</div></div>`:''}
+ <section class="band" id="how"><div class="wrap"><div class="sh"><h2>Как играть</h2></div><div class="steps">
+  <div class="step"><div class="n">1</div><h3>Создай игру</h3><p>Название, бюджет, дата, время и место обмена. Можно ограничить число мест.</p></div>
+  <div class="step"><div class="n">2</div><h3>Позови людей</h3><p>Отправь ссылку-приглашение. Каждый записывается сам и пишет, что хотел бы получить.</p></div>
+  <div class="step"><div class="n">3</div><h3>Нажми «Завершить»</h3><p>Хоть при 20 участниках, хоть при 5. Сайт замкнёт всех в один круг: никто не вытянет себя.</p></div>
+  <div class="step"><div class="n">4</div><h3>Узнай подопечного</h3><p>Открой подарок на странице игры. Твою пару видишь только ты.</p></div>
+ </div></div></section>
+ <section class="band soft" id="rules"><div class="wrap"><div class="sh"><h2>Правила и приватность</h2></div><div class="rules2">
+  <div class="card"><h3>Правила сайта</h3><p style="white-space:pre-line;margin:8px 0 0">${esc(st.site.rules||'Будь вежлив и дари от души.\nСоблюдай бюджет, который назначил организатор.\nНе рассказывай, кто тебе выпал, до дня обмена.\nПодпиши подарок именем получателя, но не своим.')}</p></div>
+  <div class="card"><h3>Кто что видит</h3><ul class="facts">
+   <li><b>Твой подопечный</b>Только ты. Результат зашифрован твоим личным ключом.</li>
+   <li><b>Все пары игры</b>Организатор, если он не отключил это в правилах игры.</li>
+   <li><b>Твои пожелания</b>Участники игры, чтобы твой Санта знал, что подарить.</li>
+   <li><b>Админ сайта</b>Пока сайт в тестовом режиме, владелец сайта видит все игры и пары, чтобы помогать при сбоях.</li>
+   <li><b>Никаких почт и телефонов</b>Сайт хранит только имя, класс и пожелания, которые ты написал сам.</li>
+  </ul></div>
+ </div></div></section>`;
+}
+function fields(g,p){
+ const B=['до 3 000 ₸','до 5 000 ₸','до 10 000 ₸','без лимита'],M=[10,20,30,0];
+ return `<div class="f2">
+ <label class="full">Название игры<input id="${p}Title" value="${esc(g.title)}" placeholder="Тайный Санта 9Б" maxlength="60" required></label>
+ <label>Организатор<input id="${p}Org" value="${esc(g.org)}" placeholder="Твоё имя" maxlength="40"></label>
+ <div class="fl"><label for="${p}Budget">Бюджет подарка</label><input id="${p}Budget" value="${esc(money(g.budget))}" placeholder="до 5 000 ₸" maxlength="30"><div class="presets">${B.map(b=>`<button type="button" data-pre="${p}Budget" data-v="${b}" class="${g.budget===b?'on':''}">${b.replace('до ','')}</button>`).join('')}</div></div>
+ <div class="fl"><label for="${p}Date">Дата обмена</label>
+  <div class="dt"><input id="${p}Date" data-mask="date" inputmode="numeric" autocomplete="off" placeholder="ДД.ММ, например 28.12" maxlength="10" value="${esc(dmy(g.date))}"><span>или через</span><input id="${p}Days" data-mask="days" data-p="${p}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="7" value="${g.date&&daysTo(g.date)>=0?daysTo(g.date):''}" aria-label="Через сколько дней"><span>дн.</span></div>
+  <div class="presets">${[1,3,7,8,14].map(n=>`<button type="button" data-days="${p}" data-v="${n}" class="${g.date&&daysTo(g.date)===n?'on':''}">${n===1?'завтра':n+' '+pl(n,'день','дня','дней')}</button>`).join('')}</div>
+  <span class="hint ${dHint(g.date)[1]}" id="${p}DateHint">${esc(dHint(g.date)[0])}</span></div>
+ <div class="fl"><label for="${p}Time">Время</label><input id="${p}Time" data-mask="time" inputmode="numeric" autocomplete="off" placeholder="ЧЧ:ММ, например 14:30" maxlength="5" value="${esc(g.time)}">
+  <div class="presets">${['09:00','12:00','13:30','15:00','17:00'].map(t=>`<button type="button" data-pre="${p}Time" data-v="${t}" class="${g.time===t?'on':''}">${t}</button>`).join('')}</div>
+  <span class="hint" id="${p}TimeHint">Просто набери цифры: 1430 → 14:30</span></div>
+ <label class="full">Место обмена<input id="${p}Place" value="${esc(g.place)}" placeholder="Актовый зал, после 5 урока" maxlength="80"></label>
+ <div class="fl"><label for="${p}Max">Максимум участников</label><input id="${p}Max" type="number" min="0" max="500" value="${g.max||''}" placeholder="Без ограничения"><div class="presets">${M.map(m=>`<button type="button" data-pre="${p}Max" data-v="${m||''}" class="${(g.max||0)===m?'on':''}">${m||'без лимита'}</button>`).join('')}</div></div>
+ <div class="fl full">Приватность
+  <label class="tg"><input type="checkbox" id="${p}Hidden" ${g.hidden?'checked':''}> Скрыть игру из общего списка (вход только по ссылке или коду)</label>
+  <label class="tg"><input type="checkbox" id="${p}Priv" ${g.membersPrivate?'checked':''}> Список участников видят только участники</label>
+  <label class="tg"><input type="checkbox" id="${p}OwnSee" ${g.ownerSees===false?'':'checked'}> Я как организатор вижу, кто кому дарит</label>
+  <span class="note" style="font-weight:600">Если выключить последний пункт, пары не увидишь даже ты — только сами участники. ${p==='r'?'Изменение сработает при следующей жеребьёвке.':''}</span></div>
+ <label class="full">Правила и сообщение участникам<textarea id="${p}Note" rows="3" placeholder="Подпиши подарок именем получателя. Без сладкого для тех, у кого аллергия." maxlength="500">${esc(g.note)}</textarea></label>
+ </div>`;
+}
+function readFields(p){const v=id=>$('#'+p+id).value.trim();const date=parseDM(v('Date')),time=parseTM(v('Time'));if(date===null)return{_err:'Проверь дату: набери день и месяц, например 28.12',_f:p+'Date'};if(time===null)return{_err:'Проверь время: например 14:30',_f:p+'Time'};return{title:v('Title')||'Тайный Санта',org:v('Org'),budget:money(v('Budget')),date,time,place:v('Place'),max:Math.max(0,parseInt(v('Max'))||0),hidden:$('#'+p+'Hidden').checked,membersPrivate:$('#'+p+'Priv').checked,ownerSees:$('#'+p+'OwnSee').checked,note:v('Note')}}
+function vNew(){
+ const g={title:'',org:st.me?.name||'',budget:st.site.budget||'до 5 000 ₸',date:plusDays(7),time:'',place:'',max:0,hidden:false,membersPrivate:false,ownerSees:true,note:''};
+ return `<section class="band hero" style="padding-bottom:40px"><div class="wrap" style="display:block"><a class="back" href="#">← На главную</a><h1>Новая игра</h1><p class="lead" style="margin-bottom:0">Всё это можно поменять позже прямо на странице игры.</p></div></section>
+ <section class="band">${!canCreate()?`<div class="empty" style="max-width:820px;margin:0 auto 20px"><h3>${st.canWrite?'Создание игр закрыто':'Нужен доступ'}</h3><p>${st.canWrite?'Сейчас новые игры создаёт только админ сайта. Попроси его создать игру для твоего класса.':'Чтобы создать игру, попроси владельца сайта дать тебе доступ на редактирование.'}</p></div>`:''}<form class="formcard" id="newF" autocomplete="off">${fields(g,'n')}
+ <div class="frow"><a class="btn sec" href="#">Отмена</a><button class="pri big-btn" id="newBtn">Создать игру</button></div></form></section>`;
+}
+function vGame(){
+ const g=G();
+ if(!g){
+  if(!st.ready)return `<div class="skel"><div class="sk h"></div><div class="sk"></div><div class="sk"></div></div>`;
+  const other=Object.values(st.games).filter(x=>!x.hidden).slice(0,3);
+  return `<section class="band"><div class="wrap"><div class="empty nf"><div class="eart">${PIC('open','Открытая пустая коробка')}</div><h3>Такой игры больше нет</h3>
+  <p>${MODE==='local'?'В демо-режиме игры хранятся только в этом браузере. Скорее всего, демо-данные очистили, поэтому игра пропала. Создай новую — это минута.':'Похоже, организатор удалил игру или ссылку скопировали не полностью. Попроси новую ссылку у организатора.'}</p>
+  <div class="acts" style="justify-content:center"><a class="btn pri" href="#new">Создать игру</a><a class="btn sec" href="#games">Все игры</a></div></div>
+  ${other.length?`<div class="sh" style="margin-top:36px"><h2>Открытые игры</h2></div><div class="grid">${other.map(card).join('')}</div>`:''}</div></section>`;
+ }
+ const n=st.members.length,[s,t]=gstate(g),d=daysTo(g.date),own=isOwner(g),me=st.members.find(m=>m.uid===st.me.id);
+ return `<section class="hero band ghero"><div class="wrap">
+  <div><a class="back" href="#">← Все игры</a><h1>${esc(g.title)}</h1>
+   <div class="chips"><span class="pill ${s}" style="font-size:15px;padding:8px 14px">${t}</span>
+   <span class="chip">${esc(fDate(g.date)||'Дата не назначена')}${g.time?', '+esc(g.time):''}</span>
+   <span class="chip">${esc(g.place||'Место уточняется')}</span>
+   <span class="chip">Бюджет: ${esc(money(g.budget)||'любой')}</span>
+   <span class="chip">${g.max?n+' из '+g.max:ppl(n)}</span></div>
+   ${g.org?`<p style="margin:16px 0 0;font-weight:700">Организатор: ${esc(g.org)}</p>`:''}</div>
+  ${d!=null&&d>=0?`<div class="count"><b>${d}</b>${d?pl(d,'день','дня','дней')+' до обмена':'Обмен сегодня!'}</div>`:''}
+ </div></section>
+ <section class="band"><div class="wrap lay"><div>
+  ${meCard(g,me)}
+  ${g.note?`<div class="card"><h3>Правила от организатора</h3><p style="margin:8px 0 0;white-space:pre-line">${esc(g.note)}</p></div>`:''}
+  <div class="card"><h3>Участники</h3><p class="note" style="margin:0">${n?ppl(n)+(g.max?' из '+g.max:'')+(g.status==='drawn'?'. Пары распределены.':'. Набор продолжается.'):'Пока никто не записался. Будь первым!'}</p>
+  ${g.max?`<div class="bar" style="margin-top:12px"><i style="width:${Math.min(100,n/g.max*100)}%"></i></div>`:''}
+  ${g.membersPrivate&&!me&&!own&&!st.isAdmin?`<p class="wish" style="margin-top:14px">Организатор скрыл список участников. Запишись, чтобы увидеть, кто играет.</p>`:`<ul class="members">${st.members.map(m=>`<li class="mb${m.uid===st.me.id?' you':''}${seen.has(g.id+m.uid)?'':' new'}"><span class="av">${esc(ini(m.name))}</span><div><b>${esc(m.name)}${m.uid===st.me.id?' (ты)':''}</b><small>${esc(m.cls||'')}${m.uid===g.owner?(m.cls?' · ':'')+'организатор':''}</small></div>${own&&g.status!=='drawn'&&m.uid!==st.me.id?`<button class="x" data-act="kick" data-id="${esc(m.uid)}" aria-label="Убрать ${esc(m.name)}">×</button>`:''}</li>`).join('')}</ul>`}</div>
+ </div>${own?ctl(g):''}</div></section>`;
+}
+const seen=new Set();
+function meCard(g,me){
+ if(g.status==='closing')return `<div class="card mecard me"><div><h3>Идёт жеребьёвка…</h3><p>Организатор завершает набор. Через пару секунд здесь появится ${me?'твой подопечный':'результат'}.</p></div><div class="mini">${PIC('closed','Закрытый подарок','float')}</div></div>`;
+ if(!me){
+  if(g.status==='drawn')return `<div class="card mecard"><h3>Набор закрыт</h3><p class="note">Жеребьёвка уже прошла. Загляни в другие игры на главной.</p></div>`;
+  if(g.max&&st.members.length>=g.max)return `<div class="card mecard"><h3>Все места заняты</h3><p class="note">Организатор может увеличить число мест.</p></div>`;
+  if(!st.canWrite)return `<div class="card mecard"><h3>Нужен доступ</h3><p class="note">Чтобы записаться, попроси владельца сайта дать тебе доступ на редактирование.</p></div>`;
+  return `<div class="card mecard me"><div><h3>Хочешь участвовать?</h3><p>Запишись и напиши, что хотел бы получить. После завершения набора здесь появится твой подопечный.</p><button class="pri big-btn" data-act="join">Участвовать</button></div><div class="mini">${PIC('closed','Закрытый подарок','float')}</div></div>`;
+ }
+ if(g.status!=='drawn')return `<div class="card mecard me"><div><h3>Ты в игре!</h3><p>Ждём, пока организатор завершит набор. Пока можно поменять пожелания.</p>
+  <div class="wish"><b>Твои пожелания</b>${esc(me.wish||'Не указаны')}</div>
+  <div class="acts"><button class="pri" data-act="copyLink">Позвать друзей</button><button class="sec" data-act="editMe">Изменить данные</button><button class="ghost warn" data-act="leave">Выйти из игры</button></div></div><div class="mini">${PIC('closed','Закрытый подарок','float')}</div></div>`;
+ if(!st.out)return st.outLoaded?`<div class="card mecard"><h3>Тебе пока нет пары</h3><p class="note">Похоже, ты записался в последний момент. Попроси организатора нажать «Перетасовать заново» — тогда подопечный появится здесь.</p></div>`:`<div class="card mecard"><h3>Жеребьёвка прошла</h3><p class="note">Готовлю твой результат…</p></div>`;
+ if(st.myTo==='err')return `<div class="card mecard"><h3>Не получилось открыть результат</h3><p class="note">Попроси организатора перетасовать пары заново.</p></div>`;
+ if(!st.myTo)return `<div class="card mecard"><h3>Открываю подарок…</h3></div>`;
+ const to=st.members.find(m=>m.uid===st.myTo);
+ let opened=false;try{opened=localStorage.getItem('ss2-open-'+g.id+'-'+st.me.id)===st.outKey}catch(e){}
+ return `<div class="card mecard reveal${opened?' open':''}" id="rv">
+  <div class="gb" data-act="open" role="button" tabindex="0" aria-label="Открыть подарок">${PIC('closed','Закрытый подарок','c'+(opened?'':' float'))}${PIC('open','Открытый подарок','o')}</div>
+  ${opened?'':`<div class="pre"><h3 style="margin-top:6px">Тебе выпал подопечный</h3><p style="margin:6px 0 14px">Убедись, что никто не смотрит в экран.</p><button class="pri big-btn" data-act="open">Открыть подарок</button></div>`}
+  <div class="res"${opened?'':' hidden'}><p style="margin:6px 0 0;font-weight:700">${esc(me.name)}, ты — тайный Санта для</p>
+   <div class="to">${esc(to?to.name:'участника, который вышел')}</div>${to?.cls?`<p style="margin:0;font-weight:700">${esc(to.cls)}</p>`:''}
+   <div class="wish"><b>Пожелания к подарку</b>${esc(to?.wish||'Пожеланий нет — удиви!')}</div>
+   <p style="margin:0 0 14px;font-weight:700">${esc([g.budget&&'Бюджет: '+money(g.budget),fDate(g.date)+(g.time?', '+g.time:''),g.place].filter(Boolean).join(' · '))}</p>
+   <div class="acts" style="justify-content:center"><button class="sec" data-act="hide">Спрятать</button></div></div>
+ </div>
+ <div class="card mecard"><h3>Твои пожелания</h3><p class="note" style="margin:0">Их уже видит твой тайный Санта. После жеребьёвки пожелания не меняются.</p><div class="wish">${esc(me.wish||'Не указаны — Санта удивит')}</div></div>`;
+}
+function ctl(g){
+ const n=st.members.length,drawn=g.status==='drawn';
+ const by=Object.fromEntries(st.members.map(m=>[m.uid,m]));
+ let body='';
+ if(g.status==='closing')body=`<p class="note" style="margin:12px 0 0">Идёт жеребьёвка…</p>`;
+ else if(!drawn)body=`<p class="note" style="margin:12px 0 0">Заверши набор, когда все соберутся. Можно в любой момент, нужно минимум 3 участника.</p>
+  <div class="stack"><button class="pri big-btn" data-act="draw" ${n<3?'disabled':''}>Завершить и распределить</button>
+  <button class="sec" data-act="rules">Изменить правила</button><button class="sec" data-act="excl">Исключения (${(g.excl||[]).length})</button></div>`;
+ else{
+  const P=st.pairs&&st.pairs!=='err'?st.pairs:null;
+  const O=st.outIds,lost=O?st.members.filter(m=>!O.includes(m.uid)).length:0,gone=O?O.filter(u=>!by[u]).length:0;
+  body=`${lost||gone?`<div class="wish" style="background:#ffe2d6;margin-top:12px"><b style="color:#8a2a0f">Нужно перетасовать</b>${lost?ppl(lost)+' без пары (записались в последний момент). ':''}${gone?'Кто-то из участников вышел, и его подопечный остался без Санты. ':''}Нажми «Перетасовать заново».</div>`:''}<div class="kv"><div><b>${n}</b><span>${pl(n,'участник','участника','участников')} с подопечными</span></div></div>
+  ${g.checked?'<p class="note" style="margin:12px 0 0;color:#1d5a17;font-weight:700">✓ Проверено: никто не дарит сам себе, каждый получает подарок ровно от одного человека.</p>':''}
+  <div class="stack"><button class="sec" data-act="rules">Изменить правила</button>${g.ownerSees===false&&!g.pairsBox?'':`<button class="sec" data-act="toggle">`}${g.ownerSees===false&&!g.pairsBox?'':`${st.showPairs?'Скрыть пары':'Показать, кто кому дарит'}</button>`}</div>
+  ${g.ownerSees===false&&!g.pairsBox?`<p class="note">Пары скрыты даже от тебя — так настроено в правилах. Каждый участник видит только своего подопечного.</p>`:P?`<ul class="pairs${st.showPairs?'':' blur'}">${st.members.map(m=>{const r=by[P[m.uid]];return `<li class="pr"><span>${esc(m.name)} → <span class="rc">${esc(r?r.name:'вышел из игры')}</span></span></li>`}).join('')}</ul>`:`<p class="note">${st.pairs==='err'?'Не удалось расшифровать пары.':'Расшифровываю пары…'}</p>`}
+  <div class="stack"><button class="ghost" data-act="redraw">Перетасовать заново</button><button class="ghost" data-act="undraw">Отменить и открыть набор</button></div>`;
+ }
+ return `<aside class="card ctl"><h3>Управление <span class="pill">ты организатор</span></h3>
+ <div class="invite"><span class="note">Ссылка-приглашение</span><input id="invLink" readonly value="${esc(invite(g))}" aria-label="Ссылка-приглашение"><button class="pri" data-act="copyLink">Скопировать ссылку</button></div>
+ <p class="note" style="margin:8px 0 0">Отправь ссылку в чат класса: по ней сразу откроется эта игра с кнопкой «Участвовать».</p>
+ <div class="codebig"><div><span class="note">Или код игры</span><br><b>${esc(g.code)}</b></div><button data-act="copyCode">Копировать</button></div>
+ ${body}
+ <div class="stack" style="margin-top:18px;padding-top:16px;border-top:2px solid var(--line)"><button class="ghost warn" data-act="delGame">Удалить игру</button></div></aside>`;
+}
+
+/* ---------- site admin (temporary) ---------- */
+let admBusy=false,admAgain=false;
+async function adminKey(){
+ const p=MODE==='db'?'data/users/'+st.me.id+'/site_admin':'site/adminPriv';
+ let k=await S.get(p);
+ if(!k?.priv){const kp=await genKeys();k={priv:kp.priv,pub:kp.pub};await S.set(p,k)}
+ const pd=await S.get('site/admin');
+ if(!pd||JSON.stringify(pd.pub)!==JSON.stringify(k.pub))await S.set('site/admin',{pub:k.pub,set:Date.now()});
+ return k;
+}
+async function loadAdmin(){
+ if(!st.isAdmin){render(true);return}
+ if(admBusy){admAgain=true;return}admBusy=true;
+ try{
+  const k=await adminKey();
+  const games=(await S.list('games')).map(g=>({...g,id:g._id}));
+  const rows=[];
+  for(const g of games){
+   const mem=(await S.list('games/'+g.id+'/members')).sort((a,b)=>(a.joined||0)-(b.joined||0));
+   let pairs=null,why='';
+   if(g.status==='drawn'){if(g.adminBox){try{pairs=(await unbox(k.priv,g.adminBox)).pairs}catch(e){why='не удалось расшифровать'}}else why='жеребьёвка прошла до включения админ-ключа: перетасуй игру, чтобы увидеть пары'}
+   const outs=g.status==='drawn'?(await S.list('games/'+g.id+'/out')).map(o=>o._id):[];
+   const ok=g.status==='drawn'?(pairs?validPairs(pairs,mem.map(m=>m.uid)):mem.every(m=>outs.includes(m.uid))&&outs.length===mem.length):null;
+   rows.push({g,mem,pairs,why,ok});
+  }
+  rows.sort((a,b)=>(b.g.created||0)-(a.g.created||0));
+  st.adm={rows,t:Date.now()};
+ }catch(e){console.error(e);st.adm={rows:[],err:e&&e.message||'ошибка'}}
+ admBusy=false;if(st.view==='admin')render();
+ if(admAgain){admAgain=false;loadAdmin()}
+}
+function vAdmin(){
+ if(!st.adminKnown)return `<div class="skel"><div class="sk h"></div><div class="sk"></div><div class="sk"></div></div>`;
+ if(!st.isAdmin&&MODE==='api')return `<section class="band"><div class="wrap"><form class="empty" id="admLogin" style="max-width:460px;margin:0 auto" autocomplete="off"><h3>Вход для админа</h3><p>Введи ключ администратора. Он хранится только в этом браузере.</p><input id="admKey" type="password" placeholder="Ключ администратора" aria-label="Ключ администратора" style="margin-top:10px"><button class="pri" style="width:100%">Войти</button></form></div></section>`;
+ if(!st.isAdmin)return `<section class="band"><div class="wrap"><div class="empty"><h3>Нет доступа</h3><p>Админ-панель видит только владелец сайта.</p><a class="btn pri" href="#">На главную</a></div></div></section>`;
+ const A=st.adm;
+ const head=`<section class="hero band" style="padding-bottom:36px"><div class="wrap" style="display:block"><a class="back" href="#">← На главную</a><h1>Админ-панель</h1><p class="lead">Все игры сайта: участники, пожелания и пары. Временная панель для проверки.</p>
+ <div class="acts"><a class="btn pri" href="#new">Создать игру</a><div class="seg">${[['games','Все игры'],['site','Настройки сайта']].map(([k,t])=>`<button class="${st.admTab===k?'on':''}" data-adm="tab" data-id="${k}">${t}</button>`).join('')}</div></div></div></section>`;
+ if(st.admTab==='site')return head+vSite();
+ if(!A)return head+`<div class="loading">Собираю данные по всем играм…</div>`;
+ if(A.err)return head+`<section class="band"><div class="wrap"><div class="empty"><h3>Не удалось загрузить</h3><p>${esc(A.err)}</p><button class="pri" data-adm="reload">Попробовать снова</button></div></div></section>`;
+ const R=A.rows,q=st.admQ.toLowerCase();
+ const M=R.reduce((s,r)=>s+r.mem.length,0),D=R.filter(r=>r.g.status==='drawn').length;
+ const vis=R.filter(r=>!q||[r.g.title,r.g.code,r.g.org,r.g.place,...r.mem.map(m=>m.name+' '+m.cls)].join(' ').toLowerCase().includes(q));
+ return head+`<section class="band"><div class="wrap">
+ <div class="adm-top"><div><b>${R.length}</b><span>${pl(R.length,'игра','игры','игр')}</span></div><div><b>${M}</b><span>${pl(M,'участник','участника','участников')} всего</span></div><div><b>${D}</b><span>с жеребьёвкой</span></div></div>
+ <div class="admtool"><input id="admQ" type="search" placeholder="Поиск: игра, код, участник, класс" value="${esc(st.admQ)}" aria-label="Поиск по играм"><button class="sec" data-adm="reload">Обновить</button>${MODE==='local'?'<button class="ghost" data-adm="seed">Добавить пример</button><button class="ghost warn" data-adm="wipe">Очистить демо</button>':''}</div>
+ <p class="note">Обновлено ${new Date(A.t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</p>
+ ${vis.length?vis.map(admRow).join(''):`<div class="empty"><h3>${R.length?'Ничего не найдено':'Игр пока нет'}</h3><p>${R.length?'Попробуй другой запрос.':'Как только кто-то создаст игру, она появится здесь.'}</p></div>`}
+ </div></section>`;
+}
+function vSite(){
+ const x=st.site||{};
+ return `<section class="band"><div class="wrap"><form class="formcard" id="siteF" autocomplete="off"><div class="f2">
+ <label class="full">Объявление на главной<textarea id="sAnn" rows="2" maxlength="300" placeholder="Например: обмен подарками во всех классах 27 декабря">${esc(x.announce)}</textarea><span class="note" style="font-weight:600">Тёмная полоса на главной. Оставь пустым, чтобы скрыть.</span></label>
+ <label class="full">Правила сайта<textarea id="sRules" rows="6" maxlength="1500" placeholder="Каждое правило с новой строки">${esc(x.rules)}</textarea><span class="note" style="font-weight:600">Показываются в разделе «Правила и приватность». Пусто — стандартные правила.</span></label>
+ <label>Максимальный бюджет по умолчанию<input id="sBudget" maxlength="30" value="${esc(x.budget||'')}" placeholder="до 5 000 ₸"></label>
+ <div class="fl">Создание игр<label class="tg"><input type="checkbox" id="sLock" ${x.lockCreate?'checked':''}> Новые игры может создавать только админ</label></div>
+ </div><div class="frow"><button class="pri">Сохранить настройки</button></div></form></div></section>`;
+}
+function admRow({g,mem,pairs,why,ok}){
+ const by=Object.fromEntries(mem.map(m=>[m.uid,m])),[s,t]=gstate(g,mem.length);
+ return `<details class="ag"${st.admOpen===g.id?' open':''} data-g="${esc(g.id)}"><summary><b>${esc(g.title)}</b><span class="pill ${s}">${t}</span>
+ <small>Код ${esc(g.code)} · ${esc(g.org||'организатор не указан')} · ${esc(fDate(g.date)||'без даты')}${g.time?', '+esc(g.time):''} · ${esc(g.place||'место не указано')} · ${esc(money(g.budget)||'бюджет любой')} · ${g.max?mem.length+' из '+g.max:ppl(mem.length)}${g.hidden?' · скрытая':''}</small></summary>
+ <div class="in">${mem.length?`<div style="overflow-x:auto"><table class="mt"><thead><tr><th>Участник</th><th>Класс</th><th>Пожелания</th><th>Дарит</th><th></th></tr></thead><tbody>
+ ${mem.map(m=>`<tr><td data-l="Участник"><b>${esc(m.name)}</b>${m.uid===g.owner?' <span class="note">организатор</span>':''}</td><td data-l="Класс">${esc(m.cls||'—')}</td><td data-l="Пожелания">${esc(m.wish||'—')}</td><td data-l="Дарит">${g.status!=='drawn'?'<span class="no">после жеребьёвки</span>':pairs?esc(by[pairs[m.uid]]?.name||'вышел'):'<span class="no">скрыто</span>'}</td><td>${g.status==='open'?`<button class="ghost" style="min-height:36px;padding:4px 10px;font-size:13px" data-adm="kick" data-id="${esc(g.id)}" data-u="${esc(m.uid)}">Убрать</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>`:'<p class="note">Никто ещё не записался.</p>'}
+ ${ok===true?'<p class="note" style="color:#1d5a17;font-weight:700">✓ Пары проверены: никто не дарит себе, каждый получает ровно от одного.</p>':ok===false?'<p class="note warn" style="font-weight:700">Есть участники без пары — нажми «Перетасовать».</p>':''}
+ ${why?`<p class="note">Пары: ${esc(why)}.</p>`:''}
+ ${(g.excl||[]).length?`<p class="note">Исключения: ${(g.excl||[]).map(x=>esc(by[x[0]]?.name||'?')+' ✕ '+esc(by[x[1]]?.name||'?')).join(', ')}</p>`:''}
+ ${g.note?`<p class="note">Правила: ${esc(g.note)}</p>`:''}
+ <div class="frow"><a class="btn sec" href="#game-${esc(g.id)}">Открыть игру</a><button class="sec" data-adm="link" data-id="${esc(g.id)}">Скопировать ссылку</button>${g.status==='open'?`<button class="pri" data-adm="draw" data-id="${esc(g.id)}" ${mem.length<3?'disabled':''}>Завершить набор</button>`:g.status==='drawn'?`<button class="sec" data-adm="draw" data-id="${esc(g.id)}">Перетасовать</button><button class="ghost" data-adm="undraw" data-id="${esc(g.id)}">Отменить жеребьёвку</button>`:''}<button class="ghost warn" data-adm="del" data-id="${esc(g.id)}">Удалить игру</button></div></div></details>`;
+}
+async function deleteGame(gid){for(const c of['members','out'])for(const d of await S.list('games/'+gid+'/'+c))await S.del('games/'+gid+'/'+c+'/'+d._id);await S.del('games/'+gid)}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('ag')){if(d.open)st.admOpen=d.dataset.g;else if(st.admOpen===d.dataset.g)st.admOpen=null}},true);
+document.addEventListener('input',e=>{if(e.target.id==='admQ'){st.admQ=e.target.value;const pos=e.target.selectionStart;render(true);const i=$('#admQ');i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm;
+ if(a==='reload'){st.adm=null;render(true);loadAdmin()}
+ else if(a==='link'){const g=st.games[b.dataset.id];if(g)copy(invite(g),'Ссылка скопирована')}
+ else if(a==='del'){const g=st.adm.rows.find(r=>r.g.id===b.dataset.id)?.g;if(g&&await ask(`Удалить игру «${g.title}» со всеми участниками? Отменить нельзя.`,'Удалить навсегда'))safe(async()=>{await deleteGame(g.id);toast('Игра удалена');loadAdmin()})}
+ else if(a==='wipe'){if(await ask('Удалить все демо-данные в этом браузере?','Очистить')){L.data={};lsave();st.mine={};toast('Демо очищено');loadAdmin()}}
+ else if(a==='seed')once(seedDemo);
+ else if(a==='tab'){st.admTab=b.dataset.id;render(true)}
+ else if(a==='kick'){if(await ask('Убрать участника из игры?','Убрать'))once(async()=>{await S.del('games/'+b.dataset.id+'/members/'+b.dataset.u);loadAdmin()})}
+ else if(a==='draw'){const g=st.games[b.dataset.id];if(g&&await ask(g.status==='drawn'?`Перетасовать пары в «${g.title}»?`:`Завершить набор в «${g.title}» и распределить пары?`,'Да'))once(async()=>{await doDraw(g);loadAdmin()})}
+ else if(a==='undraw'){const g=st.games[b.dataset.id];if(g&&await ask(`Отменить жеребьёвку в «${g.title}»?`,'Отменить'))once(async()=>{await undraw(g);loadAdmin()})}
+});
+async function seedDemo(){
+ const own=DEMO[0][0],id=uid(),kp=await genKeys();
+ await S.set('data/users/'+own+'/g_'+id,{gid:id,priv:kp.priv,pub:kp.pub,role:'owner'});
+ await S.set('games/'+id,{id,title:'Тайный Санта 10А',org:'Ольга Петровна',budget:'до 5 000 ₸',date:plusDays(6),time:'14:30',place:'Кабинет 214',max:20,hidden:false,note:'Подпиши подарок именем получателя.',owner:own,ownerPub:kp.pub,status:'open',code:gcode(),excl:[],created:Date.now()});
+ const W=['Чай с бергамотом','Книги про космос','Что-нибудь для футбола','Маркеры для скетчинга','Настольные игры','Тёплые носки'];
+ for(let i=0;i<DEMO.length;i++){const [u,n]=DEMO[i];let k=await S.get('data/users/'+u+'/g_'+id);if(!k){const p=await genKeys();k={gid:id,priv:p.priv,pub:p.pub,role:'member'};await S.set('data/users/'+u+'/g_'+id,k)}
+  await S.set('games/'+id+'/members/'+u,{uid:u,name:n,cls:i?'10А':'учитель',wish:W[i],pub:k.pub,joined:Date.now()+i})}
+ toast('Пример: игра 10А на 6 человек');loadAdmin();
+}
+
+let pending=false;
+function editing(){const a=document.activeElement;return a&&app.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!editing()){pending=false;render()}},0));
+function render(force){
+ if(!st.me)return;
+ if(!force&&st.view==='new')return;
+ if(!force&&editing()){pending=true;return}
+ app.innerHTML=st.view==='new'?vNew():st.view==='game'?vGame():st.view==='admin'?vAdmin():vHome();
+ if(st.view==='game'&&st.membersLoaded)st.members.forEach(m=>seen.add(st.gid+m.uid));
+ if(st.view==='home')fetchCounts();
+ decrypt();
+}
+function fetchCounts(){
+ const now=Date.now();
+ for(const g of Object.values(st.games)){const c=st.counts[g.id];if(c&&now-c.t<15000)continue;st.counts[g.id]={n:c?.n??0,t:now};
+  S.list('games/'+g.id+'/members').then(l=>{if(!l)return;const ids=l.map(m=>m.uid),c=st.counts[g.id],ch=!c.ids||c.n!==l.length||c.ids.join()!==ids.join();c.n=l.length;c.ids=ids;if(ch&&st.view==='home')render()}).catch(()=>{})}
+}
+async function decrypt(){
+ const g=G(),k=st.mine[st.gid];if(!g||!k?.priv)return;
+ if(st.out?.box&&st.outKey!==st.out.box.ct){st.outKey=st.out.box.ct;try{st.myTo=(await unbox(k.priv,st.out.box)).to}catch(e){st.myTo='err'}render()}
+ if(isOwner(g)&&g.pairsBox&&st.pairsKey!==g.pairsBox.ct){st.pairsKey=g.pairsBox.ct;try{st.pairs=(await unbox(k.priv,g.pairsBox)).pairs}catch(e){st.pairs='err'}render()}
+}
+function snow(){const h=document.createElement('div');h.className='snow';h.setAttribute('aria-hidden','true');document.body.append(h);
+ const n=innerWidth<700?26:48;
+ for(let i=0;i<n;i++){const f=document.createElement('span');const star=i%4===0;f.className='flake'+(star?' st':'');const s=star?10+Math.random()*10:3+Math.random()*6;
+  if(star)f.textContent='❄';
+  f.style.cssText=`left:${Math.random()*100}%;${star?`font-size:${s}px`:`width:${s}px;height:${s}px`};--sw:${(10+Math.random()*30)*(Math.random()<.5?-1:1)}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*20}s;opacity:${.5+Math.random()*.45};${s<5&&!star?'filter:blur(.6px);':''}`;h.append(f)}}
+snow();
+
+function route(){
+ if(!busy&&layer.firstChild)close();
+ gw.forEach(u=>u());gw=[];
+ Object.assign(st,{outIds:null,membersLoaded:false,outLoaded:false,members:[],out:null,outKey:null,myTo:null,pairs:null,pairsKey:null,showPairs:false});
+ const h=location.hash.slice(1);
+ st.view=h.startsWith('game-')?'game':h==='new'?'new':h==='admin'?'admin':'home';
+ st.gid=st.view==='game'?h.slice(5):null;
+ if(st.gid&&st.me){
+  const pre=st.pre;if(pre&&pre.gid===st.gid){st.pre=null;pre.members.then(l=>{if(l&&!st.membersLoaded&&st.gid===pre.gid){st.members=l.sort((a,b)=>(a.joined||0)-(b.joined||0));st.membersLoaded=true;render()}}).catch(()=>{})}
+  gw.push(S.watch('games/'+st.gid+'/members',l=>{st.members=(l||[]).sort((a,b)=>(a.joined||0)-(b.joined||0));st.membersLoaded=true;render()}));
+  gw.push(S.watch('games/'+st.gid+'/out',l=>{st.outIds=l?l.map(o=>o._id):null;render()}));
+  gw.push(S.watchDoc('games/'+st.gid+'/out/'+st.me.id,d=>{st.out=d;st.outLoaded=true;if(!d){st.myTo=null;st.outKey=null}render()}));
+ }
+ if(st.view==='admin'){st.adm=null;loadAdmin()}
+ if(st.gid&&!st.games[st.gid])S.get('games/'+st.gid).then(d=>{if(d){st.games[st.gid]={...d,id:st.gid};render()}}).catch(()=>{});
+ const t=st.view==='home'?(['mine','rules'].includes(h)?h:'home'):st.view==='game'?'mine':st.view;
+ document.querySelectorAll('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+ render(true);
+ if(st.view==='home'&&h)setTimeout(()=>document.getElementById(h)?.scrollIntoView(),30);else scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#"]');if(a&&!location.hash){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
+
+function joinDlg(me){
+ dialog(`<h3>${me?'Твои данные':'Записаться в игру'}</h3><form id="joinF" autocomplete="off"><div class="f2">
+  <label class="full">Имя и фамилия<input id="jName" value="${esc(me?.name||st.me.name||'')}" maxlength="40" required></label>
+  <label class="full">Класс<input id="jCls" value="${esc(me?.cls||'')}" placeholder="9Б" maxlength="20"></label>
+  <label class="full">Что хотел бы получить<textarea id="jWish" rows="3" maxlength="300" placeholder="Книги, настолки, что-то для рисования. Не люблю шоколад.">${esc(me?.wish||'')}</textarea></label></div>
+  <div class="frow"><button type="button" class="sec" id="jNo">Отмена</button><button class="pri" id="jOk">${me?'Сохранить':'Записаться'}</button></div></form>`);
+ $('#jNo').onclick=close;
+ $('#joinF').onsubmit=e=>{e.preventDefault();const b=$('#jOk');b.disabled=true;safe(async()=>{
+  const v={name:$('#jName').value.trim(),cls:$('#jCls').value.trim(),wish:$('#jWish').value.trim()};if(!v.name)return;if(MODE==='api'){try{localStorage.setItem('ss-name',v.name)}catch(x){}st.me.name=v.name}
+  const g=G();
+  if(me){const fg0=await S.get('games/'+g.id);if(!fg0||fg0.status!=='open'){close();toast('Набор уже закрыт — пожелания менять нельзя');return}await S.upd('games/'+g.id+'/members/'+st.me.id,v);close();toast('Сохранено');return}
+  const fg=await S.get('games/'+g.id),cur=await S.list('games/'+g.id+'/members');
+  if(!fg){close();toast('Игра удалена');return}
+  if(fg.status!=='open'){close();toast('Набор уже закрыт');return}
+  if(fg.max&&cur.length>=fg.max){close();toast('Все места уже заняты');return}
+  let k=st.mine[g.id];
+  if(!k?.priv){const kp=await quickKeys();k={gid:g.id,priv:kp.priv,pub:kp.pub,role:'member'};await S.set('data/users/'+st.me.id+'/g_'+g.id,k);st.mine[g.id]=k}
+  const mp='games/'+g.id+'/members/'+st.me.id;
+  await S.set(mp,{uid:st.me.id,...v,pub:k.pub,joined:Date.now()});
+  const fg2=await S.get('games/'+g.id),after=(await S.list('games/'+g.id+'/members')).sort((a,b)=>(a.joined||0)-(b.joined||0));
+  const pos=after.findIndex(m=>m.uid===st.me.id);
+  if(!fg2||fg2.status!=='open'||(fg2.max&&pos>=fg2.max)){await S.del(mp);close();toast(!fg2||fg2.status!=='open'?'Не успел: организатор как раз завершил набор':'Не успел: последнее место только что заняли');return}
+  close();toast('Ты в игре!');
+ }).finally(()=>{if(b.isConnected)b.disabled=false})};
+}
+function rulesDlg(){
+ const g=G();
+ dialog(`<h3>Правила игры</h3><form id="rulesF" autocomplete="off">${fields(g,'r')}<div class="frow"><button type="button" class="sec" id="rNo">Отмена</button><button class="pri">Сохранить</button></div></form>`);
+ $('#rNo').onclick=close;
+ $('#rulesF').onsubmit=e=>{e.preventDefault();const v=readFields('r');if(v._err){toast(v._err);$('#'+v._f)?.focus();return}if(v.date&&v.date!==g.date&&daysTo(v.date)<0){toast('Эта дата уже прошла');return}safe(async()=>{await updGame(g.id,v);close();toast('Правила обновлены, все уже видят')})};
+}
+function exclDlg(){
+ const g=G(),by=Object.fromEntries(st.members.map(m=>[m.uid,m])),o=st.members.map(m=>`<option value="${esc(m.uid)}">${esc(m.name)}</option>`).join('');
+ dialog(`<h3>Исключения</h3><p class="note">Эти двое не вытянут друг друга: брат и сестра, соседи по парте, лучшие друзья.</p>
+ ${st.members.length<2?'<p>Нужно хотя бы два участника.</p>':`<div class="exr"><select id="xA" aria-label="Первый">${o}</select><select id="xB" aria-label="Второй">${o}</select><button class="pri" id="xAdd">Добавить</button></div>`}
+ <ul class="pairs">${(g.excl||[]).map((x,i)=>`<li class="pr"><span>${esc(by[x[0]]?.name||'вышел')} ✕ ${esc(by[x[1]]?.name||'вышел')}</span><button class="ghost" style="min-height:36px;padding:4px 12px" data-x="${i}">Убрать</button></li>`).join('')}</ul>
+ <div class="frow"><button class="sec" id="xNo">Готово</button></div>`);
+ $('#xNo').onclick=close;
+ const re=()=>setTimeout(exclDlg,50);
+ $('#xAdd')?.addEventListener('click',()=>{const a=$('#xA').value,b=$('#xB').value,E=G().excl||[];if(a===b){toast('Выбери двух разных людей');return}if(E.some(p=>p.includes(a)&&p.includes(b))){toast('Уже есть');return}safe(async()=>{await updGame(g.id,{excl:[...E,[a,b]]});re()})});
+ layer.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>safe(async()=>{const e=[...(G().excl||[])];e.splice(+b.dataset.x,1);await updGame(g.id,{excl:e});re()}));
+}
+function solve(ids,excl){
+ const bad=new Set((excl||[]).flatMap(([a,b])=>[a+'|'+b,b+'|'+a])),n=ids.length;
+ for(let t=0;t<6000;t++){const s=ids.slice();for(let i=n-1;i>0;i--){const j=rnd(i+1);[s[i],s[j]]=[s[j],s[i]]}
+  const m={};let ok=true;for(let i=0;i<n;i++){const a=s[i],b=s[(i+1)%n];if(bad.has(a+'|'+b)){ok=false;break}m[a]=b}if(ok)return m}
+ return null;
+}
+function validPairs(m,ids){
+ if(!m||ids.length<3)return false;
+ const keys=Object.keys(m),vals=Object.values(m),set=new Set(ids);
+ return keys.length===ids.length&&ids.every(i=>m[i]&&m[i]!==i&&set.has(m[i]))&&new Set(vals).size===ids.length;
+}
+function shuffleShow(names){return new Promise(res=>{layer.innerHTML='<div class="ov"><div class="shuf" id="shuf"></div></div>';let i=0;const iv=setInterval(()=>{const el=$('#shuf');if(el)el.innerHTML=esc(names[rnd(names.length)])+'<small>Перемешиваю имена…</small>';if(++i>18){clearInterval(iv);if($('#shuf'))close();res()}},90)})}
+async function doDraw(g0){
+ const g=g0||G(),was=g.status;
+ let mem=await S.list('games/'+g.id+'/members');
+ if(mem.length<3){toast('Нужно минимум 3 участника');return}
+ if(!solve(mem.map(x=>x.uid),g.excl)){toast('С такими исключениями пары не складываются. Убери часть исключений.');return}
+ await updGame(g.id,{status:'closing'});
+ try{
+ const [,fresh]=await Promise.all([shuffleShow(mem.map(x=>x.name)),new Promise(r=>setTimeout(r,1800)).then(()=>S.list('games/'+g.id+'/members'))]);
+ mem=fresh.filter(x=>x.pub);
+ if(mem.length<3)throw new Error('участников стало меньше трёх');
+ const m=solve(mem.map(x=>x.uid),(st.games[g.id]||g).excl);
+ if(!m)throw new Error('с такими исключениями пары не складываются');
+ if(!validPairs(m,mem.map(x=>x.uid)))throw new Error('проверка пар не прошла, попробуй ещё раз');
+ for(const o of await S.list('games/'+g.id+'/out'))if(!m[o._id])await S.del('games/'+g.id+'/out/'+o._id);
+ for(const x of mem)await S.set('games/'+g.id+'/out/'+x.uid,{box:await box(x.pub,{to:m[x.uid]})});
+ const up={status:'drawn',drawnAt:Date.now(),pairsBox:g.ownerSees===false?null:await box(g.ownerPub,{pairs:m}),adminBox:null,checked:true};
+ try{const ad=await S.get('site/admin');if(ad?.pub)up.adminBox=await box(ad.pub,{pairs:m})}catch(e){}
+ await updGame(g.id,up);
+ toast('Готово! Каждый уже видит своего подопечного');
+ }catch(e){await updGame(g.id,{status:was==='drawn'?'drawn':'open'}).catch(()=>{});throw e}
+}
+async function undraw(g0){const g=g0||G();await updGame(g.id,{status:'open',pairsBox:null,adminBox:null,drawnAt:null});for(const o of await S.list('games/'+g.id+'/out'))await S.del('games/'+g.id+'/out/'+o._id)}
+
+async function findGame(raw){
+ const t=String(raw||'').trim(),link=/#game-([a-z0-9]+)/i.exec(t);
+ if(link)return link[1];
+ const c=t.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return null;
+ let g=Object.values(st.games).find(x=>x.code===c);if(g)return g.id;
+ if(MODE==='local')lload();
+ const fresh=await S.list('games');fresh.forEach(x=>{st.games[x._id]={...x,id:x._id}});
+ g=fresh.find(x=>x.code===c);return g?g._id:null;
+}
+app.addEventListener('submit',e=>{
+ if(e.target.id==='admLogin'){e.preventDefault();const k=$('#admKey').value.trim();if(!k)return;try{localStorage.setItem('ss-admin',k)}catch(x){}st.adminKnown=false;render(true);checkAdmin().then(()=>{if(!st.isAdmin){try{localStorage.removeItem('ss-admin')}catch(x){}toast('Неверный ключ')}else toast('Ты вошёл как админ')});return}
+ if(e.target.id==='siteF'){e.preventDefault();const v={announce:$('#sAnn').value.trim(),rules:$('#sRules').value.trim(),budget:money($('#sBudget').value.trim()),lockCreate:$('#sLock').checked};safe(async()=>{await S.set('site/settings',v);st.site=v;toast('Настройки сайта сохранены')});return}
+ if(e.target.id==='jcF'){e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+  safe(async()=>{const id=await findGame($('#jcIn').value);if(id)location.hash='game-'+id;else toast('Игра не найдена. Проверь код: 6 символов, например TNES4A')}).finally(()=>{if(b.isConnected)b.disabled=false})}
+ if(e.target.id==='newF'){e.preventDefault();if(!canCreate()){toast('Сейчас создавать игры нельзя');return}const v=readFields('n');if(v._err){toast(v._err);$('#'+v._f)?.focus();return}if(v.date&&daysTo(v.date)<0){toast('Дата обмена уже прошла — выбери другую');return}const b=$('#newBtn');b.disabled=true;b.textContent='Создаю…';
+  safe(async()=>{const id=uid(),kp=await quickKeys();
+   await S.set('data/users/'+st.me.id+'/g_'+id,{gid:id,priv:kp.priv,pub:kp.pub,role:'owner'});st.mine[id]={gid:id,priv:kp.priv,pub:kp.pub};
+   await S.set('games/'+id,{id,...v,owner:st.me.id,ownerPub:kp.pub,status:'open',code:gcode(),excl:[],created:Date.now()});
+   location.hash='game-'+id;toast('Игра создана! Запишись сам и позови друзей')}).finally(()=>{if(b.isConnected){b.disabled=false;b.textContent='Создать игру'}})}
+});
+document.addEventListener('click',async e=>{
+ const dch=e.target.closest('[data-days]');if(dch){setDateUI(dch.dataset.days,plusDays(+dch.dataset.v));return}
+ const pre=e.target.closest('[data-pre]');
+ if(pre){const i=$('#'+pre.dataset.pre);i.value=pre.dataset.v;if(i.dataset.mask)i.dispatchEvent(new Event('input',{bubbles:true}));pre.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===pre));return}
+ const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
+ const a=b.dataset.act,g=G();if(!g)return;
+ const me=st.members.find(m=>m.uid===st.me.id);
+ if(a==='join')joinDlg();
+ else if(a==='editMe'){if(g.status!=='open'){toast('После жеребьёвки пожелания менять нельзя');return}joinDlg(me)}
+ else if(a==='leave'){if(await ask('Выйти из игры? Записаться снова можно, пока идёт набор.','Выйти'))safe(async()=>{await S.del('games/'+g.id+'/members/'+st.me.id);if(!isOwner(g)){await S.del('data/users/'+st.me.id+'/g_'+g.id);delete st.mine[g.id]}toast('Ты вышел из игры')})}
+ else if(a==='kick'){const m=st.members.find(x=>x.uid===b.dataset.id);if(await ask(`Убрать ${m?.name} из игры?`,'Убрать'))safe(()=>S.del('games/'+g.id+'/members/'+b.dataset.id))}
+ else if(a==='open'){const rv=$('#rv');if(!rv||rv.classList.contains('open'))return;try{localStorage.setItem('ss2-open-'+g.id+'-'+st.me.id,st.outKey)}catch(e){}rv.querySelector('.pre')?.remove();rv.querySelector('.res').hidden=false;rv.querySelector('.gb').classList.remove('bob');requestAnimationFrame(()=>requestAnimationFrame(()=>rv.classList.add('open')))}
+ else if(a==='hide'){try{localStorage.removeItem('ss2-open-'+g.id+'-'+st.me.id)}catch(e){}render(true)}
+ else if(a==='copyCode')copy(g.code,'Код '+g.code+' скопирован');
+ else if(a==='copyLink')copy(invite(g),'Ссылка скопирована — отправь её друзьям');
+ else if(a==='rules')rulesDlg();
+ else if(a==='excl')exclDlg();
+ else if(a==='toggle'){st.showPairs=!st.showPairs;render(true)}
+ else if(a==='draw'){if(await ask(`Завершить набор? ${ppl(st.members.length)} получат своих подопечных, новые записаться не смогут.`,'Завершить'))once(()=>doDraw())}
+ else if(a==='redraw'){if(await ask('Перетасовать заново? У всех сменятся подопечные — предупреди тех, кто уже посмотрел.','Перетасовать'))once(()=>doDraw())}
+ else if(a==='undraw'){if(await ask('Отменить жеребьёвку и снова открыть набор? Участники перестанут видеть подопечных.','Отменить жеребьёвку'))once(()=>undraw())}
+ else if(a==='delGame'){if(await ask(`Удалить игру «${g.title}» вместе со всеми участниками? Отменить нельзя.`,'Удалить навсегда'))once(async()=>{await deleteGame(g.id);delete st.games[g.id];location.hash='';toast('Игра удалена')})}
+});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gb[data-act]')){e.preventDefault();e.target.click()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('focusin',e=>{if(e.target.id==='invLink')e.target.select()});
+function setDateUI(p,val,from){const D=$('#'+p+'Date'),N=$('#'+p+'Days'),H=$('#'+p+'DateHint');if(!D)return;
+ if(from!=='date')D.value=dmy(val);if(from!=='days')N.value=val&&daysTo(val)>=0?daysTo(val):'';
+ const [t,c]=val===null?['Такой даты нет — набери день и месяц, например 28.12','bad']:dHint(val);H.textContent=t;H.className='hint '+c;
+ D.closest('.fl').querySelectorAll('[data-days]').forEach(b=>b.classList.toggle('on',!!val&&daysTo(val)===+b.dataset.v))}
+document.addEventListener('input',e=>{const t=e.target,m=t.dataset.mask;if(!m)return;const p=t.id.replace(/(Date|Days|Time)$/,'');
+ if(m==='date'){const d=t.value.replace(/\D/g,'').slice(0,8);const nv=d.length>4?d.slice(0,2)+'.'+d.slice(2,4)+'.'+d.slice(4):d.length>2?d.slice(0,2)+'.'+d.slice(2):d;if(nv!==t.value)t.value=nv;
+  setDateUI(p,d.length<4?(d?undefined:''):parseDM(nv),'date');if(d&&d.length<4){const H=$('#'+p+'DateHint');H.textContent='Набери день и месяц: 2812 → 28.12';H.className='hint'}}
+ else if(m==='days'){const d=t.value.replace(/\D/g,'').slice(0,3);if(d!==t.value)t.value=d;setDateUI(p,d===''?'':plusDays(Math.min(+d,365)),'days')}
+ else if(m==='time'){const d=t.value.replace(/\D/g,'').slice(0,4);const nv=d.length>2?d.slice(0,2)+':'+d.slice(2):d;if(nv!==t.value)t.value=nv;const H=$('#'+p+'TimeHint'),v=d.length>=3?parseTM(nv):d.length?parseTM(d):'';
+  H.textContent=v===null?'Такого времени нет: часы до 23, минуты до 59':v?'Обмен в '+v:'Просто набери цифры: 1430 → 14:30';H.className='hint'+(v===null?' bad':'');
+  t.closest('.fl').querySelectorAll('[data-pre]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+});
+document.addEventListener('blur',e=>{const t=e.target;if(t.dataset?.mask==='time'){const v=parseTM(t.value);if(v)t.value=v}},true);
+
+let dataOn=false;
+function startData(){if(dataOn)return;dataOn=true;
+ const h=location.hash.slice(1);
+ if(h.startsWith('game-')){const gid=h.slice(5);S.get('games/'+gid).then(d=>{if(d&&!st.games[gid]){st.games[gid]={...d,id:gid};render()}}).catch(()=>{});st.pre={gid,members:S.list('games/'+gid+'/members')}}
+ S.watch('games',l=>{st.loadErr=!l;if(l)st.games=Object.fromEntries(l.map(g=>[g._id,{...g,id:g._id}]));st.ready=true;if(st.view==='admin'&&st.me)loadAdmin();else render()});
+ S.watchDoc('site/settings',d=>{st.site=d||{};if(st.view!=='new')render()});
+}
+function start(){startData();watchMine();route();setTimeout(()=>(window.requestIdleCallback||setTimeout)(warmKey),1500)}
+function watchMine(){unMine();unMine=S.watch('data/users/'+st.me.id,l=>{if(!l)return;st.mine={};l.forEach(d=>{if(d.gid)st.mine[d.gid]=d});render()})}
+const DEMO=[['u-org','Ольга Петровна'],['u-anya','Аня Смирнова'],['u-timur','Тимур Ахмедов'],['u-liza','Лиза Корнеева'],['u-max','Максим Орлов'],['u-dasha','Даша Белова']];
+function goLocal(){
+ MODE='local';lload();
+ let cur='u-org';try{cur=localStorage.getItem('ss2-me')||cur}catch(e){}
+ const sel=$('#demoUser');sel.innerHTML=DEMO.map(([i,n])=>`<option value="${i}">${n}${i==='u-org'?' (админ сайта)':''}</option>`).join('');sel.value=cur;
+ const setMe=id=>{st.me={id,name:(DEMO.find(d=>d[0]===id)||['',''])[1]};st.isAdmin=id==='u-org';st.adminKnown=true;$('#navAdm').hidden=$('#tabAdm').hidden=!st.isAdmin};setMe(cur);
+ sel.onchange=()=>{setMe(sel.value);try{localStorage.setItem('ss2-me',sel.value)}catch(e){}watchMine();route();toast('Теперь ты: '+st.me.name)};
+ $('#demo').hidden=false;start();
+}
+async function goApi(){
+ MODE='api';
+ try{AUTH=JSON.parse(localStorage.getItem('ss-auth')||'null')}catch(e){}
+ startData();
+ if(!AUTH?.uid){for(let i=0;i<3&&!AUTH;i++){try{AUTH=await A.req('POST','/api/register');localStorage.setItem('ss-auth',JSON.stringify(AUTH))}catch(e){await new Promise(z=>setTimeout(z,800))}}}
+ if(!AUTH){app.innerHTML=`<section class="band"><div class="wrap"><div class="empty"><h3>Нет связи с сервером</h3><p>Проверь интернет и обнови страницу.</p><button class="pri" onclick="location.reload()">Обновить</button></div></div></section>`;return}
+ let nm='';try{nm=localStorage.getItem('ss-name')||''}catch(e){}
+ st.me={id:AUTH.uid,name:nm};start();
+ checkAdmin();
+}
+async function checkAdmin(){
+ try{const r=await A.req('GET','/api/me');if(r&&!r.uid&&AUTH){localStorage.removeItem('ss-auth');location.reload();return}st.isAdmin=!!r?.isAdmin;st.adminSet=!!r?.adminSet}catch(e){st.isAdmin=false}
+ st.adminKnown=true;$('#navAdm').hidden=$('#tabAdm').hidden=!st.isAdmin;if(st.view==='admin'){st.adm=null;if(st.isAdmin)loadAdmin();render(true)}
+}
+if(window.SS_API)goApi();
+else if(!window.claude||!window.claude.use)goLocal();
+else{
+ const fail=m=>{app.innerHTML=`<section class="band"><div class="wrap"><div class="empty"><h3>${m}</h3><p>Войди в свой аккаунт claude.ai и обнови страницу. Если не помогает — попроси владельца сайта проверить, что у тебя есть доступ.</p></div></div></section>`};
+ const t=setTimeout(()=>{if(!st.me)app.innerHTML='<div class="loading">Подключаюсь к базе… Это может занять до минуты.</div>'},6000);
+ (async()=>{
+  let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
+  clearTimeout(t);
+  if(!db||!user){fail('Не получилось подключиться');return}
+  MODE='db';DB=db;
+  startData();
+  const pMe=Promise.resolve().then(()=>user.me()).catch(()=>null),pCan=Promise.resolve().then(()=>user.can('data.write')).catch(()=>true),pOwn=Promise.resolve().then(()=>user.isOwner()).catch(()=>false);
+  let id=null;try{id=await user.id()}catch(e){}
+  if(!id){fail('Не получилось узнать, кто ты');return}
+  st.me={id,name:''};start();
+  pMe.then(m=>{if(m?.name&&!st.me.name){st.me.name=m.name;if(st.view!=='new')render()}});
+  pCan.then(v=>{st.canWrite=v!==false;render()});
+  pOwn.then(v=>{st.isAdmin=!!v;st.adminKnown=true;$('#navAdm').hidden=!st.isAdmin;$('#tabAdm').hidden=!st.isAdmin;if(st.view==='admin'){st.adm=null;if(st.isAdmin)loadAdmin();render(true)}});
+ })();
+}
+}
+</script>
+</body>
+</html>
