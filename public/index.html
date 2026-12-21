@@ -388,6 +388,9 @@ const S={
  async upd(p,v){if(MODE==='api'){await A.req('PATCH','/api/doc?p='+encodeURIComponent(p),v);return}if(MODE==='db')return DB.doc(p).update(v);if(L.data[p]){Object.assign(L.data[p],clone(v));lsave()}},
  async del(p){if(MODE==='api'){await A.req('DELETE','/api/doc?p='+encodeURIComponent(p));return}if(MODE==='db')return DB.doc(p).delete();delete L.data[p];lsave()},
  async list(c){if(MODE==='api')return (await A.req('GET','/api/list?c='+encodeURIComponent(c)))||[];if(MODE==='db')return docs(await DB.collection(c).get());return lsync(c)},
+ async batch(ops){if(MODE==='api'){await A.req('POST','/api/batch',{ops});return}
+  for(const o of ops){if(o.m==='PUT')await S.set(o.p,o.v);else if(o.m==='PATCH')await S.upd(o.p,o.v);else if(o.m==='DELETE')await S.del(o.p);
+   else{for(const c of['members','out'])for(const d of await S.list(o.p+'/'+c))await S.del(o.p+'/'+c+'/'+d._id);await S.del(o.p)}}},
  watch(c,cb){if(MODE==='api')return aWatch(c,false,cb);if(MODE==='db'){const u=DB.collection(c).onSnapshot(s=>cb(docs(s)),e=>{console.warn(e);cb(null)});return typeof u==='function'?u:()=>{}}const f=()=>cb(lsync(c));L.w.add(f);f();return()=>L.w.delete(f)},
  watchDoc(p,cb){if(MODE==='api')return aWatch(p,true,cb);if(MODE==='db'){const u=DB.doc(p).onSnapshot(s=>cb(s.exists?clone(s.data()):null),()=>cb(null));return typeof u==='function'?u:()=>{}}const f=()=>cb(clone(L.data[p]??null));L.w.add(f);f();return()=>L.w.delete(f)}
 };
@@ -641,7 +644,7 @@ function admRow({g,mem,pairs,why,ok}){
  ${g.note?`<p class="note">Правила: ${esc(g.note)}</p>`:''}
  <div class="frow"><a class="btn sec" href="#game-${esc(g.id)}">Открыть игру</a><button class="sec" data-adm="link" data-id="${esc(g.id)}">Скопировать ссылку</button>${g.status==='open'?`<button class="pri" data-adm="draw" data-id="${esc(g.id)}" ${mem.length<3?'disabled':''}>Завершить набор</button>`:g.status==='drawn'?`<button class="sec" data-adm="draw" data-id="${esc(g.id)}">Перетасовать</button><button class="ghost" data-adm="undraw" data-id="${esc(g.id)}">Отменить жеребьёвку</button>`:''}<button class="ghost warn" data-adm="del" data-id="${esc(g.id)}">Удалить игру</button></div></div></details>`;
 }
-async function deleteGame(gid){for(const c of['members','out'])for(const d of await S.list('games/'+gid+'/'+c))await S.del('games/'+gid+'/'+c+'/'+d._id);await S.del('games/'+gid)}
+async function deleteGame(gid){await S.batch([{m:'DELTREE',p:'games/'+gid}])}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('ag')){if(d.open)st.admOpen=d.dataset.g;else if(st.admOpen===d.dataset.g)st.admOpen=null}},true);
 document.addEventListener('input',e=>{if(e.target.id==='admQ'){st.admQ=e.target.value;const pos=e.target.selectionStart;render(true);const i=$('#admQ');i.focus();i.setSelectionRange(pos,pos)}});
 document.addEventListener('click',async e=>{
@@ -728,6 +731,11 @@ function joinDlg(me){
  $('#joinF').onsubmit=e=>{e.preventDefault();const b=$('#jOk');b.disabled=true;safe(async()=>{
   const v={name:$('#jName').value.trim(),cls:$('#jCls').value.trim(),wish:$('#jWish').value.trim()};if(!v.name)return;if(MODE==='api'){try{localStorage.setItem('ss-name',v.name)}catch(x){}st.me.name=v.name}
   const g=G();
+  if(MODE==='api'){
+   let k=st.mine[g.id],newKey=false;if(!k?.priv){const kp=await quickKeys();k={gid:g.id,priv:kp.priv,pub:kp.pub,role:'member'};newKey=true}
+   try{await Promise.all([A.req('POST','/api/join',{gid:g.id,m:{...v,pub:k.pub}}),newKey?S.set('data/users/'+st.me.id+'/g_'+g.id,k):null]);if(newKey)st.mine[g.id]=k}catch(err){close();toast(err.message);return}
+   const i=st.members.findIndex(x=>x.uid===st.me.id),nm={...(st.members[i]||{}),...v,uid:st.me.id,pub:k.pub,joined:st.members[i]?.joined||Date.now()};if(i<0)st.members.push(nm);else st.members[i]=nm;
+   close();toast(me?'Сохранено':'Ты в игре!');render();return}
   if(me){const fg0=await S.get('games/'+g.id);if(!fg0||fg0.status!=='open'){close();toast('Набор уже закрыт — пожелания менять нельзя');return}await S.upd('games/'+g.id+'/members/'+st.me.id,v);close();toast('Сохранено');return}
   const fg=await S.get('games/'+g.id),cur=await S.list('games/'+g.id+'/members');
   if(!fg){close();toast('Игра удалена');return}
@@ -785,15 +793,15 @@ async function doDraw(g0){
  const m=solve(mem.map(x=>x.uid),(st.games[g.id]||g).excl);
  if(!m)throw new Error('с такими исключениями пары не складываются');
  if(!validPairs(m,mem.map(x=>x.uid)))throw new Error('проверка пар не прошла, попробуй ещё раз');
- for(const o of await S.list('games/'+g.id+'/out'))if(!m[o._id])await S.del('games/'+g.id+'/out/'+o._id);
- for(const x of mem)await S.set('games/'+g.id+'/out/'+x.uid,{box:await box(x.pub,{to:m[x.uid]})});
+ const [oldOut,ad,outs]=await Promise.all([S.list('games/'+g.id+'/out'),S.get('site/admin').catch(()=>null),Promise.all(mem.map(async x=>({m:'PUT',p:'games/'+g.id+'/out/'+x.uid,v:{box:await box(x.pub,{to:m[x.uid]})}})))]);
  const up={status:'drawn',drawnAt:Date.now(),pairsBox:g.ownerSees===false?null:await box(g.ownerPub,{pairs:m}),adminBox:null,checked:true};
- try{const ad=await S.get('site/admin');if(ad?.pub)up.adminBox=await box(ad.pub,{pairs:m})}catch(e){}
- await updGame(g.id,up);
+ try{if(ad?.pub)up.adminBox=await box(ad.pub,{pairs:m})}catch(e){}
+ await S.batch([...oldOut.filter(o=>!m[o._id]).map(o=>({m:'DELETE',p:'games/'+g.id+'/out/'+o._id})),...outs,{m:'PATCH',p:'games/'+g.id,v:up}]);
+ if(st.games[g.id])Object.assign(st.games[g.id],clone(up));
  toast('Готово! Каждый уже видит своего подопечного');
  }catch(e){await updGame(g.id,{status:was==='drawn'?'drawn':'open'}).catch(()=>{});throw e}
 }
-async function undraw(g0){const g=g0||G();await updGame(g.id,{status:'open',pairsBox:null,adminBox:null,drawnAt:null});for(const o of await S.list('games/'+g.id+'/out'))await S.del('games/'+g.id+'/out/'+o._id)}
+async function undraw(g0){const g=g0||G();const outs=await S.list('games/'+g.id+'/out');const up={status:'open',pairsBox:null,adminBox:null,drawnAt:null};await S.batch([{m:'PATCH',p:'games/'+g.id,v:up},...outs.map(o=>({m:'DELETE',p:'games/'+g.id+'/out/'+o._id}))]);if(st.games[g.id])Object.assign(st.games[g.id],clone(up))}
 
 async function findGame(raw){
  const t=String(raw||'').trim(),link=/#game-([a-z0-9]+)/i.exec(t);
@@ -811,8 +819,8 @@ app.addEventListener('submit',e=>{
   safe(async()=>{const id=await findGame($('#jcIn').value);if(id)location.hash='game-'+id;else toast('Игра не найдена. Проверь код: 6 символов, например TNES4A')}).finally(()=>{if(b.isConnected)b.disabled=false})}
  if(e.target.id==='newF'){e.preventDefault();if(!canCreate()){toast('Сейчас создавать игры нельзя');return}const v=readFields('n');if(v._err){toast(v._err);$('#'+v._f)?.focus();return}if(v.date&&daysTo(v.date)<0){toast('Дата обмена уже прошла — выбери другую');return}const b=$('#newBtn');b.disabled=true;b.textContent='Создаю…';
   safe(async()=>{const id=uid(),kp=await quickKeys();
-   await S.set('data/users/'+st.me.id+'/g_'+id,{gid:id,priv:kp.priv,pub:kp.pub,role:'owner'});st.mine[id]={gid:id,priv:kp.priv,pub:kp.pub};
-   await S.set('games/'+id,{id,...v,owner:st.me.id,ownerPub:kp.pub,status:'open',code:gcode(),excl:[],created:Date.now()});
+   const ng={id,...v,owner:st.me.id,ownerPub:kp.pub,status:'open',code:gcode(),excl:[],created:Date.now()};
+   await Promise.all([S.set('data/users/'+st.me.id+'/g_'+id,{gid:id,priv:kp.priv,pub:kp.pub,role:'owner'}),S.set('games/'+id,ng)]);st.mine[id]={gid:id,priv:kp.priv,pub:kp.pub};st.games[id]=ng;
    location.hash='game-'+id;toast('Игра создана! Запишись сам и позови друзей')}).finally(()=>{if(b.isConnected){b.disabled=false;b.textContent='Создать игру'}})}
 });
 document.addEventListener('click',async e=>{
