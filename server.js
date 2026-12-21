@@ -29,6 +29,7 @@ function fileStore() {
     async list(c) { return Object.keys(data).filter(k => parentOf(k) === c).map(k => ({ id: leafOf(k), data: data[k] })); },
     async put(p, v) { data[p] = v; save(); },
     async del(p) { delete data[p]; save(); },
+    async delTree(p) { const out = []; for (const k of Object.keys(data)) if (k === p || k.startsWith(p + '/')) { delete data[k]; out.push(k); } save(); return out; },
   };
 }
 
@@ -45,6 +46,7 @@ function pgStore(url) {
     async list(c) { await ready; const r = await pool.query('select path,data from docs where parent=$1', [c]); return r.rows.map(x => ({ id: leafOf(x.path), data: x.data })); },
     async put(p, v) { await ready; await pool.query('insert into docs(path,parent,data) values($1,$2,$3) on conflict(path) do update set data=excluded.data, updated=now()', [p, parentOf(p), v]); },
     async del(p) { await ready; await pool.query('delete from docs where path=$1', [p]); },
+    async delTree(p) { await ready; const r = await pool.query("delete from docs where path=$1 or path like $2 returning path", [p, p.replace(/[%_\\]/g, '\\$&') + '/%']); return r.rows.map(x => x.path); },
   };
 }
 
@@ -99,6 +101,9 @@ async function canWrite(p, me, next, method) {
   if (s.length === 4 && s[2] === 'out') return owner;
   return false;
 }
+
+const locks = new Map();
+function withLock(k, fn) { const prev = locks.get(k) || Promise.resolve(); const next = prev.then(fn, fn); locks.set(k, next.catch(() => {})); return next; }
 
 /* ---------------- live updates (SSE) ---------------- */
 const clients = new Set();
@@ -181,6 +186,45 @@ async function api(req, res, u) {
     emit(p);
     return send(res, 200, { ok: true });
   }
+  if (r === '/api/join' && req.method === 'POST') {
+    const b = await body(req);
+    if (!me.uid) return send(res, 401, { error: 'Нет входа, обнови страницу' });
+    if (!b || !okSeg(String(b.gid || '')) || !b.m || typeof b.m !== 'object') return send(res, 400, { error: 'Плохой запрос' });
+    const out = await withLock('g' + b.gid, async () => {
+      const g = await DB.get('games/' + b.gid);
+      if (!g) return [404, { error: 'Игра удалена' }];
+      if (g.status !== 'open') return [409, { error: 'Набор уже закрыт' }];
+      const mp = 'games/' + b.gid + '/members/' + me.uid;
+      const cur = await DB.get(mp);
+      if (!cur && g.max) { const n = (await DB.list('games/' + b.gid + '/members')).length; if (n >= g.max) return [409, { error: 'Все места уже заняты' }]; }
+      const m = { ...(cur || {}), ...b.m, uid: me.uid, joined: cur?.joined || Date.now() };
+      for (const k of ['name', 'cls', 'wish']) m[k] = String(m[k] || '').slice(0, k === 'wish' ? 300 : 40);
+      if (!m.name.trim()) return [400, { error: 'Напиши имя' }];
+      await DB.put(mp, m); emit(mp);
+      return [200, { ok: true }];
+    });
+    return send(res, out[0], out[1]);
+  }
+  if (r === '/api/batch' && req.method === 'POST') {
+    const b = await body(req);
+    const ops = Array.isArray(b?.ops) ? b.ops : null;
+    if (!ops || !ops.length || ops.length > 300) return send(res, 400, { error: 'Плохой запрос' });
+    for (const o of ops) {
+      if (!okPath(o.p) || !['PUT', 'PATCH', 'DELETE', 'DELTREE'].includes(o.m)) return send(res, 400, { error: 'Плохой запрос' });
+      if ((o.m === 'PUT' || o.m === 'PATCH') && (!o.v || typeof o.v !== 'object' || Array.isArray(o.v))) return send(res, 400, { error: 'Нужен объект' });
+      if (o.m === 'DELTREE' && !/^games\/[^/]+$/.test(o.p)) return send(res, 400, { error: 'Так удалять нельзя' });
+      if (!(await canWrite(o.p, me, o.v, o.m === 'DELTREE' ? 'DELETE' : o.m))) return send(res, 403, { error: 'Нет прав на это действие' });
+    }
+    const changed = [];
+    for (const o of ops) {
+      if (o.m === 'PUT') { await DB.put(o.p, o.v); changed.push(o.p); }
+      else if (o.m === 'PATCH') { const cur = await DB.get(o.p); if (cur) { await DB.put(o.p, { ...cur, ...o.v }); changed.push(o.p); } }
+      else if (o.m === 'DELETE') { await DB.del(o.p); changed.push(o.p); }
+      else changed.push(...(await DB.delTree(o.p)));
+    }
+    [...new Set(changed)].forEach(emit);
+    return send(res, 200, { ok: true });
+  }
   send(res, 404, { error: 'Нет такого адреса' });
 }
 
@@ -200,4 +244,7 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, err.code >= 400 && err.code < 500 ? err.code : 500, { error: err.code ? err.message : 'Ошибка сервера' });
     if (!err.code) console.error(err);
   }
-}).listen(PORT, () => console.log(`Тайный Санта: http://localhost:${PORT} · хранилище: ${DB.kind}${ADMIN_KEY ? '' : ' · ADMIN_KEY не задан, админка выключена'}`));
+}).listen(PORT, () => {
+  if (process.env.RENDER_EXTERNAL_URL && process.env.KEEP_AWAKE !== '0') setInterval(() => fetch(process.env.RENDER_EXTERNAL_URL + '/api/health').catch(() => {}), 10 * 60 * 1000);
+  console.log(`Тайный Санта: http://localhost:${PORT} · хранилище: ${DB.kind}${ADMIN_KEY ? '' : ' · ADMIN_KEY не задан, админка выключена'}`);
+});
